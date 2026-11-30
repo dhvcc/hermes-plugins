@@ -1,5 +1,5 @@
 name: hermes-subagent-supervisor
-version: 0.1.0
+version: 0.1.1
 manifest_version: 2
 api_version: 1
 kind: standalone
@@ -9,5 +9,6 @@ description: Keeps the agent responsible for its background subagents. Time and 
 tags: [delegation, time, subagents]
 provides_hooks:
   - pre_llm_call
+  - post_llm_call
 provides_tools:
   - subagent_deadline

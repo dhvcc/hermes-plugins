@@ -65,6 +65,7 @@ def register(ctx):
     sup = Supervisor(ctx.get_config, _secret)
     sup.inject = lambda text, key: ctx.inject_message(text, session_key=key)
     ctx.register_hook("pre_llm_call", sup.on_turn)
+    ctx.register_hook("post_llm_call", sup.on_turn_end)
     ctx.register_tool(name="subagent_deadline", toolset="delegation", schema=DEADLINE_SCHEMA,
                       handler=sup.deadline, description=DEADLINE_SCHEMA["description"], emoji="⏰")
     ctx.on_unload(sup.stop.set)

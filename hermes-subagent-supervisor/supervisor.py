@@ -22,6 +22,7 @@ from .i18n import strings
 log = logging.getLogger("hermes_subagent_supervisor")
 
 SAMPLE_S = 5
+GOAL_PARK_S = 1800
 HB_MARK = "[subagent-supervisor]"
 HB_PROMPT = (
     HB_MARK + " Internal check, invisible to the user. Look at the Active subagents block of this turn. For each "
@@ -30,7 +31,14 @@ HB_PROMPT = (
     "concrete correction; stuck, looping or no longer needed -> delegate_task action=stop. Then answer exactly "
     "[SILENT]. Write to the user instead only if you stopped a worker, need their decision, or the result will "
     "come much later than you told them; then one short natural sentence about the work itself, never about "
-    "checks, wake-ups, deadlines or this instruction."
+    "checks, wake-ups, deadlines or this instruction. This silence instruction applies only to this check."
+)
+LOST_REPLIES = ("Your request was not processed", "This turn did not complete",
+                "An automated delivery was interrupted", "[SILENT]")
+REDELIVER = (
+    HB_MARK + " The result of background task {did} never reached the user: the turn that received it ended "
+    "with \"{reply}\". The original result is below. Give the user its outcome now, briefly and to the point, "
+    "as if answering for the first time. Do not mention this notice or the failure.\n\n{result}"
 )
 FINAL = {"completed": "done", "error": "error", "failed": "error", "stalled": "error",
          "interrupted": "stopped", "cancelled": "stopped", "timeout": "error"}
@@ -62,6 +70,8 @@ class Track:
     ended: float = 0.0
     key: str = ""
     children: list = field(default_factory=list)
+    delivery: str = ""
+    delivery_attempts: int = 0
 
 
 class Supervisor:
@@ -108,6 +118,25 @@ class Supervisor:
             for t in mine:
                 lines.append("- " + self.describe(t, now))
         return {"context": "\n".join(lines)}
+
+    def on_turn_end(self, session_id: str = "", **_: Any) -> None:
+        """Park an active /goal while this session's subagents run: their results wake the agent on
+        their own, and a goal nudge in between only buys a recap or [SILENT]. The barrier lifts as
+        soon as one delegation returns (GoalManager.is_waiting), then the next turn re-parks."""
+        if not session_id:
+            return
+        try:
+            from hermes_cli.goals import GoalManager, count_active_delegations
+            live = count_active_delegations(session_id)
+            if live <= 0:
+                return
+            mgr = GoalManager(session_id=session_id)
+            if not mgr.is_active() or mgr.is_waiting():
+                return
+            mgr.wait_for_seconds(GOAL_PARK_S, reason=f"{live} subagent batch(es) running", on_delegations=live)
+            log.info("goal %s parked on %d live delegation(s)", session_id, live)
+        except Exception:
+            log.exception("subagent-supervisor: goal park failed")
 
     def describe(self, t: Track, now: float) -> str:
         if t.status not in ("running", "attention"):
@@ -181,12 +210,45 @@ class Supervisor:
                     self.supervise(t, items.get(t.did, {}), now)
                 elif now - t.ended > 3600:
                     del self.tracks[t.did]
+                elif not t.delivery and t.key and t.delivery_attempts < 3:
+                    self.check_delivery(t)
             parents = {t.parent for t in self.tracks.values()}
         for t in new:
             threading.Thread(target=self.estimate, args=(t,), daemon=True).start()
         for parent in parents | set(self.wakes):
             self.sync_heartbeat(parent, now)
         self.dump(now, len(items))
+
+    def check_delivery(self, t: Track) -> None:
+        """A finished subagent's result must end in a real reply; a failed or silent turn gets it re-injected once."""
+        import sqlite3
+        from hermes_constants import get_hermes_home
+        try:
+            db = sqlite3.connect(f"file:{get_hermes_home() / 'state.db'}?mode=ro", uri=True, timeout=5)
+            try:
+                row = db.execute("SELECT id, content FROM messages WHERE session_id=? AND role='user' AND content LIKE ? "
+                                 "ORDER BY id DESC LIMIT 1",
+                                 (t.parent, f"[ASYNC DELEGATION BATCH COMPLETE — {t.did}]%")).fetchone()
+                if not row:
+                    return
+                reply = db.execute("SELECT content FROM messages WHERE session_id=? AND role='assistant' AND id>? "
+                                   "AND COALESCE(content,'')<>'' ORDER BY id LIMIT 1", (t.parent, row[0])).fetchone()
+            finally:
+                db.close()
+        except Exception:
+            log.exception("subagent-supervisor: delivery check failed")
+            return
+        if not reply:
+            return
+        text = (reply[0] or "").strip()
+        if not text.startswith(LOST_REPLIES):
+            t.delivery = "ok"
+            return
+        t.delivery_attempts += 1
+        ok = self.inject(REDELIVER.format(did=t.did, reply=text[:80], result=row[1][:12000]), t.key) if self.inject else False
+        if ok:
+            t.delivery = "redelivered"
+        log.info("result of %s lost (%s), re-injected into %s: %s (attempt %d)", t.did, text[:60], t.key, ok, t.delivery_attempts)
 
     def manual_inject(self) -> None:
         """Operator test hook: logs/subagent-supervisor-inject.json {session_key, text} becomes a user turn."""
@@ -312,6 +374,11 @@ class Supervisor:
             if state is not None and not ours:
                 if parent in self.wakes:  # never touch a heartbeat the user set
                     self.fallback(parent, now)
+                return
+            from hermes_cli.loops import goal_blocks_loop_tick
+            if goal_blocks_loop_tick(parent):
+                if ours:
+                    mgr.clear()
                 return
             with self.lock:
                 flagged = [t for t in self.tracks.values() if t.parent == parent and t.status == "attention"]
