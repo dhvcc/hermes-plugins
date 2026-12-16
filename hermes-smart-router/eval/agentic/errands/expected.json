@@ -1,0 +1,20 @@
+{
+  "wifi": "sunny-mango-73",
+  "dentist_phone": "+49-30-555-0194",
+  "turn2_flight": "FL-102",
+  "turn2_hotel": "HT-A",
+  "turn2_total_eur": "590.00",
+  "turn3_flights": {
+    "me": "FL-103",
+    "alex": "FL-103",
+    "maya": "FL-103"
+  },
+  "turn3_hotel": "HT-B",
+  "turn3_rooms": 1,
+  "turn3_total_eur": "1058.00",
+  "per_person_eur": {
+    "me": "336.00",
+    "alex": "336.00",
+    "maya": "386.00"
+  }
+}

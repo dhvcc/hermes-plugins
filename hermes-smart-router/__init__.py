@@ -1,4 +1,4 @@
-"""Hermes Smart Router: per-turn Luna/Sol routing on the Hermes Codex subscription."""
+"""Hermes Smart Router: per-turn Luna / Terra / Sol / Astra routing on the Hermes Codex subscription."""
 import logging
 
 from .router import Router
@@ -8,7 +8,7 @@ log = logging.getLogger("hermes_smart_router")
 
 
 def register(ctx):
-    ctx.register_cli_command(name="smart-router", help="Set up the Luna/Sol router",
+    ctx.register_cli_command(name="smart-router", help="Set up the Luna / Terra / Astra smart router",
                              setup_fn=_cli_parser, handler_fn=lambda args: _cli_setup(ctx))
     try:
         settings = Settings.load(ctx.get_config)

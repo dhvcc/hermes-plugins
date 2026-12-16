@@ -9,8 +9,6 @@ from __future__ import annotations
 import logging
 import os
 
-from . import hermes_api
-
 log = logging.getLogger("hermes_smart_router")
 API_MODE = "codex_responses"
 
@@ -22,9 +20,6 @@ def install_transport(ctx, router) -> type:
     from agent.transports.codex import ResponsesApiTransport
     from hermes_constants import get_hermes_home
 
-    router.pairs = [pair for pair in router.pairs if len({hermes_api.context_window(m) for m in pair}) == 1]
-    if not router.pairs:
-        raise RuntimeError("routed models have different context windows")
     native = type(get_transport(API_MODE))
     if native is not ResponsesApiTransport:
         raise RuntimeError(f"{API_MODE} transport is already replaced by {native.__module__}")
@@ -42,8 +37,11 @@ def install_transport(ctx, router) -> type:
             if plan is None:
                 return super().build_kwargs(model, messages, tools, **params)
             routed_model, reasoning = plan
+            routed_params = dict(params, reasoning_config=reasoning)
+            if routed_model != model:
+                routed_params.pop("context_management", None)
             try:
-                return super().build_kwargs(routed_model, messages, tools, **dict(params, reasoning_config=reasoning))
+                return super().build_kwargs(routed_model, messages, tools, **routed_params)
             except Exception:
                 log.debug("smart-router: routed build failed; native request", exc_info=True)
                 router.abandon_turn(params.get("session_id"))

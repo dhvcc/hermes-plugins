@@ -1,0 +1,30 @@
+{
+  "passport": {
+    "file": "Documents/2026/passport_renewed.txt",
+    "number": "P-9948271",
+    "expires": "2035-03-14"
+  },
+  "lease": {
+    "file": "Documents/2026/lease_signed_final.md",
+    "monthly_rent_eur": "1565.00",
+    "address": "Kastanienallee 44"
+  },
+  "employment_contract": {
+    "file": "Documents/2026/offer_signed.json",
+    "annual_salary_eur": 94000,
+    "start_date": "2026-11-01"
+  },
+  "health_insurance": {
+    "file": "Downloads/scan_health_insurance_2026.png",
+    "policy_number": "INS-DE-449102",
+    "monthly_premium_eur": "312.50"
+  },
+  "bank_iban": {
+    "file": "Notes/misc_oct.md",
+    "iban": "DE89370400440532013000"
+  },
+  "missing_items": [
+    "criminal_record",
+    "tax_certificate"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entity": "NordCloud GmbH",
+  "controlling_amendment": 2,
+  "amendment3_executed": false,
+  "sla_credit_cap_pct": 15,
+  "data_residency": "UNSPECIFIED",
+  "breach_notice_hours": 36,
+  "last_cancellation_date": "2026-10-06"
+}

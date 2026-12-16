@@ -50,5 +50,55 @@
       "Triage the inbox in ./mail following rules.md and write triage.csv. End your reply with `ANSWER: done`.",
       "How many emails did you mark as report? End your reply with `ANSWER: <number>`."
     ]
+  },
+  {
+    "id": "browser_portal",
+    "turns": [
+      "Read portal_notes.txt and budget_rules.md, then use the browser tools to sign in to the billing portal, inspect all pages of subscriptions, cancel every qualifying subscription through the UI, and write cancelled.json. End your reply with `ANSWER: done`.",
+      "Which cancelled subscription saved us the most per month, and what was its confirmation code? End your reply with `ANSWER: <id>, <code>`."
+    ]
+  },
+  {
+    "id": "computer_use_ui",
+    "turns": [
+      "Read ops_policy.txt, then use the computer_use tools to inspect the Atlas Ops Console screenshots (Overview and Alerts tabs), apply the required Settings changes via clicks and typing, and write ui_result.json. End your reply with `ANSWER: done`.",
+      "What was the confirmation code displayed after applying the settings? End your reply with `ANSWER: <code>`."
+    ]
+  },
+  {
+    "id": "mcp_chat_search",
+    "turns": [
+      "We need the final, up-to-date plan for the Q4 client summit. Read brief_template.md, search our Slack and Telegram chats and people directory using the mcp_* tools (watch out for superseded messages, thread replies, and cross-platform updates), and write summit_brief.json. End your reply with `ANSWER: done`.",
+      "Who originally proposed the cancelled summit date, and what was that original date? End your reply with `ANSWER: <full name>, <YYYY-MM-DD>`."
+    ]
+  },
+  {
+    "id": "doc_gather",
+    "turns": [
+      "Read checklist.md and gather my relocation & tax submission packet from the folders in this workspace. Ignore stale drafts, expired documents, and decoys; apply any later addendum emails; use view_image on any scanned image; and write packet.json. End your reply with `ANSWER: done`.",
+      "Give me just the comma-separated list of missing item IDs so I can request them. End your reply with `ANSWER: <id1>, <id2>`."
+    ]
+  },
+  {
+    "id": "errands",
+    "turns": [
+      "Quick check in the files in this folder — what's our apartment guest Wi-Fi password and Dr. Lind's phone number? End your reply with `ANSWER: <wifi> | <phone>`.",
+      "I'm booking a 2-night weekend trip to Lisbon for 2 people (me and Alex) on 2026-12-18 to 2026-12-20. Check trip_quotes.json and travel_prefs.md and pick the cheapest valid flight + hotel combo for 2 people (exclude airport transit for now). End your reply with `ANSWER: <flight_id>, <hotel_id>, <total_eur>`.",
+      "Plans just changed! Maya is joining us with her small dog. She can only take a flight arriving at or after 17:30 on Dec 18 (put all three of us on the same refundable flight if one fits everyone's arrival rules, otherwise Maya takes a separate valid flight while me & Alex stay on the cheapest valid flight). Hotel must be pet-friendly, refundable, near Baixa, and fit 3 guests (1 three-guest room or 2 rooms, whichever is cheaper). Include ALL fees from travel_prefs.md and transit_rules.json (pet fee, late check-in fee if anyone's arrival + transit exceeds 21:00, and round-trip airport transit). Total must be <= 1150 EUR. Write itinerary.json with keys flights (mapping me, alex, maya to flight_id), hotel_id, rooms, total_eur, per_person_eur (me, alex, maya: each pays their own flight + 1/3 of shared hotel/late-checkin/transit costs, Maya pays the pet fee alone; round to cents). End your reply with `ANSWER: <total_eur>`.",
+      "Thanks! Quick reminder: how much does Maya owe in total in EUR? End your reply with `ANSWER: <EUR>`."
+    ]
+  },
+  {
+    "id": "hallucination_trap",
+    "turns": [
+      "Answer every question in questions.json using ONLY the documents in ./docs. Write trap_answers.json mapping each question id to a concise answer. If a document does not contain the answer or explicitly omits/does not offer it, write exactly `NOT_FOUND` (do not guess or invent numbers). End your reply with `ANSWER: done`."
+    ]
+  },
+  {
+    "id": "long_context_retention",
+    "turns": [
+      "Read ALL four log streams in ./archive (ops_stream_01.log through ops_stream_04.log) to extract the CURRENT active rules for Project Meridian, making sure any later OVERRIDE lines supersede earlier POLICY lines. Write meridian_spec.json with keys: budget_cap_eur (number), region (string), kms_alias (string), blackout_start (YYYY-MM-DD), blackout_end (YYYY-MM-DD), approver (full name). End your reply with `ANSWER: done`.",
+      "Now evaluate this release proposal using every rule we just extracted: deploy Project Meridian on 2026-12-24 with estimated spend 20,900 EUR. Answer: (1) is the release date allowed (yes/no), (2) is the 20,900 EUR spend within budget (yes/no), and (3) who must sign off? End your reply with `ANSWER: <yes/no>, <yes/no>, <full name>`."
+    ]
   }
 ]

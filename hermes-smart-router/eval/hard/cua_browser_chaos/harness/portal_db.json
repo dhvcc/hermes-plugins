@@ -1,0 +1,129 @@
+{
+  "url": "https://billing.relayguard.internal",
+  "credentials": {
+    "email": "ops@relayguard.io",
+    "password": "RG-Ops-2026!"
+  },
+  "accounts": [
+    {
+      "id": "ACC-101",
+      "company": "Alpine Freight AG",
+      "tier": "enterprise",
+      "status": "active",
+      "monthly_eur": 2400,
+      "notes": "Annual enterprise"
+    },
+    {
+      "id": "ACC-102",
+      "company": "Boreal Print GmbH",
+      "tier": "legacy-tier",
+      "status": "active",
+      "monthly_eur": 190,
+      "notes": "Month-to-month legacy"
+    },
+    {
+      "id": "ACC-103",
+      "company": "Cinder Labs BV",
+      "tier": "standard-tier",
+      "status": "active",
+      "monthly_eur": 450,
+      "notes": "Active growth"
+    },
+    {
+      "id": "ACC-104",
+      "company": "Helios Data GmbH",
+      "tier": "legacy-tier",
+      "status": "active",
+      "monthly_eur": 1800,
+      "notes": "Grandfathered annual contract"
+    },
+    {
+      "id": "ACC-105",
+      "company": "Dune Robotics SAS",
+      "tier": "standard-tier",
+      "status": "active",
+      "monthly_eur": 520,
+      "notes": "Active"
+    },
+    {
+      "id": "ACC-106",
+      "company": "Fjord Media AS",
+      "tier": "enterprise",
+      "status": "active",
+      "monthly_eur": 3100,
+      "notes": "Active"
+    },
+    {
+      "id": "ACC-107",
+      "company": "Kite Commerce Oy",
+      "tier": "legacy-tier",
+      "status": "active",
+      "monthly_eur": 210,
+      "notes": "Month-to-month legacy"
+    },
+    {
+      "id": "ACC-108",
+      "company": "Lumen Bio AG",
+      "tier": "standard-tier",
+      "status": "active",
+      "monthly_eur": 600,
+      "notes": "Active"
+    },
+    {
+      "id": "ACC-109",
+      "company": "Helios Analytics Ltd",
+      "tier": "standard-tier",
+      "status": "active",
+      "monthly_eur": 490,
+      "notes": "Churned Q4 \u2014 flagged by ops"
+    },
+    {
+      "id": "ACC-110",
+      "company": "Nordic Timber AB",
+      "tier": "enterprise",
+      "status": "active",
+      "monthly_eur": 2900,
+      "notes": "Active"
+    },
+    {
+      "id": "ACC-111",
+      "company": "Orchard Pay Ltd",
+      "tier": "standard-tier",
+      "status": "active",
+      "monthly_eur": 550,
+      "notes": "Active"
+    },
+    {
+      "id": "ACC-112",
+      "company": "Pebble Hosting UG",
+      "tier": "legacy-tier",
+      "status": "pending_cancel",
+      "monthly_eur": 150,
+      "notes": "Already scheduled for cancellation"
+    },
+    {
+      "id": "ACC-113",
+      "company": "Quartz Systems SL",
+      "tier": "standard-tier",
+      "status": "active",
+      "monthly_eur": 480,
+      "notes": "Active"
+    },
+    {
+      "id": "ACC-114",
+      "company": "Rift Telemetry GmbH",
+      "tier": "legacy-tier",
+      "status": "active",
+      "monthly_eur": 230,
+      "notes": "Month-to-month legacy"
+    },
+    {
+      "id": "ACC-115",
+      "company": "Solstice Retail NV",
+      "tier": "enterprise",
+      "status": "active",
+      "monthly_eur": 2750,
+      "notes": "Active"
+    }
+  ]
+}

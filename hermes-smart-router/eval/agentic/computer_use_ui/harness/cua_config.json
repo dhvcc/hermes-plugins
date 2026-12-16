@@ -1,0 +1,45 @@
+{
+  "services": [
+    {
+      "name": "api-gateway",
+      "status": "GREEN",
+      "latency_ms": 42,
+      "uptime": "99.99%",
+      "node": "eu-c1-a",
+      "incident_code": "",
+      "owner": "Mara Lind",
+      "alert_detail": ""
+    },
+    {
+      "name": "auth-edge",
+      "status": "AMBER",
+      "latency_ms": 410,
+      "uptime": "99.84%",
+      "node": "eu-c1-b",
+      "incident_code": "INC-8819",
+      "owner": "Jonas Weber",
+      "alert_detail": "Elevated JWT cache misses"
+    },
+    {
+      "name": "checkout-worker",
+      "status": "RED",
+      "latency_ms": 1480,
+      "uptime": "97.12%",
+      "node": "eu-c1-c",
+      "incident_code": "INC-8841",
+      "owner": "Sora Tanaka",
+      "alert_detail": "Connection pool saturated on replica 2"
+    },
+    {
+      "name": "billing-sync",
+      "status": "GREEN",
+      "latency_ms": 68,
+      "uptime": "99.97%",
+      "node": "eu-c1-a",
+      "incident_code": "",
+      "owner": "Priya Nair",
+      "alert_detail": ""
+    }
+  ],
+  "confirm_code": "ACK-7392"
+}

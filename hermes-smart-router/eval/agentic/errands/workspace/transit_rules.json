@@ -1,0 +1,6 @@
+{
+  "airport_to_baixa_duration_minutes": 45,
+  "group_taxi_one_way_eur": 24.0,
+  "metro_per_person_one_way_eur": 3.5,
+  "note": "If all 3 travelers arrive on the same flight, they take one shared taxi (24 EUR each way, 48 EUR round-trip total). With a dog, metro is not allowed on arrival or departure; travelers with a dog must use taxi (24 EUR each way)."
+}

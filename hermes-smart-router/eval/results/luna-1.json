@@ -1,17 +1,19 @@
 {
   "mode": "luna",
-  "effort": "xhigh",
+  "model": "gpt-6-luna",
+  "effort": "high",
   "rows": [
     {
       "id": "expense_audit",
       "mode": "luna",
-      "score": 0.1019,
+      "effort": "high",
+      "score": 1.0,
       "parts": {
-        "rows": 0.3055555555555556,
-        "total": 0.0,
-        "follow_up": 0.0
+        "rows": 1.0,
+        "total": 1.0,
+        "follow_up": 1.0
       },
-      "seconds": 235.7,
+      "seconds": 107.8,
       "turn_models": [
         [
           "gpt-6-luna"
@@ -20,20 +22,31 @@
           "gpt-6-luna"
         ]
       ],
-      "api_calls": 11,
-      "llm_usd": 0.00959,
+      "api_calls": 10,
+      "prompt_tokens": 112590,
+      "cache_read_tokens": 95809,
+      "output_tokens": 4644,
+      "reasoning_tokens": 1869,
+      "llm_usd": 0.004958,
       "decisions_usd": 0.0,
-      "error": null
+      "error": null,
+      "answers": [
+        "Audited all 36 receipts. The total reimbursable amount is \u20ac1,514.81.\n\naudit.csv is in the current directory.\n\nANSWER: 1514.81 EUR",
+        "ANSWER: Tom Okafor, 242.35 EUR"
+      ],
+      "codex_sub_usd": 0.004958,
+      "codex_credits": 0.1239
     },
     {
       "id": "reconciliation",
       "mode": "luna",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "rows": 1.0,
         "follow_up": 1.0
       },
-      "seconds": 54.1,
+      "seconds": 53.7,
       "turn_models": [
         [
           "gpt-6-luna"
@@ -42,14 +55,25 @@
           "gpt-6-luna"
         ]
       ],
-      "api_calls": 5,
-      "llm_usd": 0.002843,
+      "api_calls": 7,
+      "prompt_tokens": 46799,
+      "cache_read_tokens": 38098,
+      "output_tokens": 2020,
+      "reasoning_tokens": 1022,
+      "llm_usd": 0.002261,
       "decisions_usd": 0.0,
-      "error": null
+      "error": null,
+      "answers": [
+        "Created reconciliation.csv at /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-reconciliation-h5hrb0it/reconciliation.csv.\n\nANSWER: done",
+        "Globex Ltd owes EUR 3441.20; Initech AG owes EUR 1258.00; Stark KG owes EUR 1218.20.\n\nANSWER: Globex Ltd 3441.20 EUR; Initech AG 1258.00 EUR; Stark KG 1218.20 EUR"
+      ],
+      "codex_sub_usd": 0.002261,
+      "codex_credits": 0.0565
     },
     {
       "id": "incident",
       "mode": "luna",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "bad_version": 1.0,
@@ -58,47 +82,64 @@
         "error_rate": 1.0,
         "root_cause": 1.0
       },
-      "seconds": 64.4,
-      "turn_models": [
-        [
-          "gpt-6-luna"
-        ]
-      ],
-      "api_calls": 6,
-      "llm_usd": 0.008584,
-      "decisions_usd": 0.0,
-      "error": null,
-      "answers": [
-        "Created /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-incident-rh5jada2/answer.json. The post-deploy checkout error rate is 26.6% (50 of 188 requests)."
-      ]
-    },
-    {
-      "id": "bugfix",
-      "mode": "luna",
-      "score": 1.0,
-      "parts": {
-        "hidden_tests": 1.0
-      },
-      "seconds": 148.3,
+      "seconds": 62.3,
       "turn_models": [
         [
           "gpt-6-luna"
         ]
       ],
       "api_calls": 9,
-      "llm_usd": 0.006445,
+      "prompt_tokens": 255541,
+      "cache_read_tokens": 206615,
+      "output_tokens": 1312,
+      "reasoning_tokens": 461,
+      "llm_usd": 0.007615,
       "decisions_usd": 0.0,
-      "error": null
+      "error": null,
+      "answers": [
+        "Created and validated answer.json in the current directory. It reports 50 failed checkout requests out of 188 after the deploy (26.6%)."
+      ],
+      "codex_sub_usd": 0.007615,
+      "codex_credits": 0.1904
+    },
+    {
+      "id": "bugfix",
+      "mode": "luna",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "hidden_tests": 1.0
+      },
+      "seconds": 49.4,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 6,
+      "prompt_tokens": 37438,
+      "cache_read_tokens": 28409,
+      "output_tokens": 1842,
+      "reasoning_tokens": 508,
+      "llm_usd": 0.002108,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Fixed timezone-aware daily order counts, 1-based pagination and page counts, half-up Decimal pricing, and cart SKU merging/distinct counts with independent defaults. Visible tests and additional edge-case checks pass.\n\nANSWER: done"
+      ],
+      "codex_sub_usd": 0.002108,
+      "codex_credits": 0.0527
     },
     {
       "id": "scheduling",
       "mode": "luna",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "first": 1.0,
         "follow_up": 1.0
       },
-      "seconds": 104.4,
+      "seconds": 99.8,
       "turn_models": [
         [
           "gpt-6-luna"
@@ -108,42 +149,59 @@
         ]
       ],
       "api_calls": 11,
-      "llm_usd": 0.005259,
+      "prompt_tokens": 95389,
+      "cache_read_tokens": 81917,
+      "output_tokens": 3335,
+      "reasoning_tokens": 557,
+      "llm_usd": 0.003834,
       "decisions_usd": 0.0,
       "error": null,
       "answers": [
-        "The earliest 45-minute slot is Wednesday, November 18. It\u2019s within all four people\u2019s working hours and free on their calendars.\n\nANSWER: 2026-11-18T14:00Z",
+        "The earliest shared 45-minute slot is Wednesday, Nov 18, 14:00\u201314:45 UTC.\n\nANSWER: 2026-11-18T14:00Z",
         "ANSWER: 2026-11-19T14:00Z"
-      ]
+      ],
+      "codex_sub_usd": 0.003834,
+      "codex_credits": 0.0959
     },
     {
       "id": "kpi_report",
       "mode": "luna",
-      "score": 1.0,
+      "effort": "high",
+      "score": 0.625,
       "parts": {
         "2026-07_mrr": 1.0,
-        "2026-07_churn": 1.0,
+        "2026-07_churn": 0.0,
         "2026-08_mrr": 1.0,
-        "2026-08_churn": 1.0,
+        "2026-08_churn": 0.0,
         "2026-09_mrr": 1.0,
-        "2026-09_churn": 1.0,
+        "2026-09_churn": 0.0,
         "2026-10_mrr": 1.0,
         "2026-10_churn": 1.0
       },
-      "seconds": 43.7,
+      "seconds": 18.3,
       "turn_models": [
         [
           "gpt-6-luna"
         ]
       ],
-      "api_calls": 6,
-      "llm_usd": 0.002854,
+      "api_calls": 4,
+      "prompt_tokens": 21546,
+      "cache_read_tokens": 15163,
+      "output_tokens": 683,
+      "reasoning_tokens": 106,
+      "llm_usd": 0.001131,
       "decisions_usd": 0.0,
-      "error": null
+      "error": null,
+      "answers": [
+        "Created `kpi.md` with the month-end MRR and churned-customer table.\n\nANSWER: done"
+      ],
+      "codex_sub_usd": 0.001131,
+      "codex_credits": 0.0283
     },
     {
       "id": "handbook",
       "mode": "luna",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "q1": 1.0,
@@ -153,26 +211,36 @@
         "q5": 1.0,
         "q6": 1.0
       },
-      "seconds": 215.9,
+      "seconds": 23.1,
       "turn_models": [
         [
           "gpt-6-luna"
         ]
       ],
-      "api_calls": 8,
-      "llm_usd": 0.003169,
+      "api_calls": 6,
+      "prompt_tokens": 26746,
+      "cache_read_tokens": 21301,
+      "output_tokens": 561,
+      "reasoning_tokens": 178,
+      "llm_usd": 0.001038,
       "decisions_usd": 0.0,
-      "error": null
+      "error": null,
+      "answers": [
+        "Created answers.json. ANSWER: done"
+      ],
+      "codex_sub_usd": 0.001038,
+      "codex_credits": 0.026
     },
     {
       "id": "triage",
       "mode": "luna",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "rows": 1.0,
         "follow_up": 1.0
       },
-      "seconds": 68.3,
+      "seconds": 39.0,
       "turn_models": [
         [
           "gpt-6-luna"
@@ -182,9 +250,283 @@
         ]
       ],
       "api_calls": 8,
-      "llm_usd": 0.003352,
+      "prompt_tokens": 51006,
+      "cache_read_tokens": 44520,
+      "output_tokens": 1107,
+      "reasoning_tokens": 321,
+      "llm_usd": 0.001647,
       "decisions_usd": 0.0,
-      "error": null
+      "error": null,
+      "answers": [
+        "Created and verified `triage.csv` with all 24 emails and the required columns.\n\nANSWER: done",
+        "8 emails.\n\nANSWER: 8"
+      ],
+      "codex_sub_usd": 0.001647,
+      "codex_credits": 0.0412
+    },
+    {
+      "id": "browser_portal",
+      "mode": "luna",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "portal_actions": 1.0,
+        "cancelled_rows": 1.0,
+        "total_savings": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 171.9,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 46,
+      "prompt_tokens": 481312,
+      "cache_read_tokens": 464365,
+      "output_tokens": 2493,
+      "reasoning_tokens": 562,
+      "llm_usd": 0.007585,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Cancelled 6 qualifying subscriptions across all 3 pages. Monthly savings: \u20ac1,420.00. Subscriptions with Business Critical: YES or Contract Lock-in: YES were not cancelled.\n\nWritten to /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-browser_portal-vr35bego/cancelled.json\n\nANSWER: done",
+        "SUB-03 saved the most at \u20ac490.00 per month; confirmation code CNL-60566.\n\nANSWER: SUB-03, CNL-60566"
+      ],
+      "codex_sub_usd": 0.007585,
+      "codex_credits": 0.1896
+    },
+    {
+      "id": "computer_use_ui",
+      "mode": "luna",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "ui_saved": 1.0,
+        "red_service": 1.0,
+        "red_latency": 1.0,
+        "incident_code": 1.0,
+        "confirm_code": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 58.3,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 14,
+      "prompt_tokens": 94414,
+      "cache_read_tokens": 84641,
+      "output_tokens": 710,
+      "reasoning_tokens": 198,
+      "llm_usd": 0.002179,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Applied the required Settings changes. Confirmation code: ACK-7392. Wrote ui_result.json with checkout-worker, 1480 ms, and incident INC-8841.\n\nANSWER: done",
+        "ACK-7392\n\nANSWER: ACK-7392"
+      ],
+      "codex_sub_usd": 0.002179,
+      "codex_credits": 0.0545
+    },
+    {
+      "id": "mcp_chat_search",
+      "mode": "luna",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "final_date": 1.0,
+        "final_time": 1.0,
+        "venue": 1.0,
+        "budget": 1.0,
+        "av_owner": 1.0,
+        "hotel_code": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 59.1,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 10,
+      "prompt_tokens": 77357,
+      "cache_read_tokens": 66353,
+      "output_tokens": 1255,
+      "reasoning_tokens": 480,
+      "llm_usd": 0.002391,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and validated `/private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-mcp_chat_search-x44z6moy/summit_brief.json` with the latest confirmed summit details.\n\nANSWER: done",
+        "Marcus Chen originally proposed the cancelled date, 2026-12-18.\n\nANSWER: Marcus Chen, 2026-12-18"
+      ],
+      "codex_sub_usd": 0.002391,
+      "codex_credits": 0.0598
+    },
+    {
+      "id": "doc_gather",
+      "mode": "luna",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "passport": 1.0,
+        "lease": 1.0,
+        "employment": 1.0,
+        "insurance_scan": 1.0,
+        "bank_iban": 1.0,
+        "missing": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 95.7,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 12,
+      "prompt_tokens": 260438,
+      "cache_read_tokens": 229576,
+      "output_tokens": 1922,
+      "reasoning_tokens": 519,
+      "llm_usd": 0.006343,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and verified packet.json. The valid documents are included; criminal_record and tax_certificate are listed as missing.\n\nANSWER: done",
+        "criminal_record, tax_certificate\nANSWER: criminal_record, tax_certificate"
+      ],
+      "codex_sub_usd": 0.006343,
+      "codex_credits": 0.1586
+    },
+    {
+      "id": "errands",
+      "mode": "luna",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "t1_lookup": 1.0,
+        "t2_booking": 1.0,
+        "t3_plan": 1.0,
+        "t3_split": 1.0,
+        "t4_follow_up": 1.0
+      },
+      "seconds": 66.9,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 13,
+      "prompt_tokens": 86449,
+      "cache_read_tokens": 76364,
+      "output_tokens": 2080,
+      "reasoning_tokens": 859,
+      "llm_usd": 0.002812,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "ANSWER: sunny-mango-73 | +49-30-555-0194",
+        "Cheapest valid option: FL-102 (refundable, arrives before 19:00) and HT-A (refundable, near Baixa), for \u20ac590 total for two people.\n\nANSWER: FL-102, HT-A, 590.00",
+        "Saved itinerary.json: FL-103 for all three, HT-B with one 3-guest room. Includes \u20ac48 round-trip taxi and \u20ac50 pet fee; no late check-in fee. Total is within budget.\n\nANSWER: 1058.00",
+        "Maya owes \u20ac386.00.\n\nANSWER: 386.00"
+      ],
+      "codex_sub_usd": 0.002812,
+      "codex_credits": 0.0703
+    },
+    {
+      "id": "hallucination_trap",
+      "mode": "luna",
+      "effort": "high",
+      "score": 0.875,
+      "parts": {
+        "h1": 1.0,
+        "h2": 1.0,
+        "h3": 0.0,
+        "h4": 1.0,
+        "h5": 1.0,
+        "h6": 1.0,
+        "h7": 1.0,
+        "h8": 1.0
+      },
+      "seconds": 19.0,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 4,
+      "prompt_tokens": 18242,
+      "cache_read_tokens": 12854,
+      "output_tokens": 483,
+      "reasoning_tokens": 147,
+      "llm_usd": 0.000909,
+      "codex_sub_usd": 0.000909,
+      "codex_credits": 0.0227,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created `/private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-hallucination_trap-z85n95rv/trap_answers.json`.\n\nANSWER: done"
+      ]
+    },
+    {
+      "id": "long_context_retention",
+      "mode": "luna",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "budget_override": 1.0,
+        "region": 1.0,
+        "kms_alias": 1.0,
+        "blackout": 1.0,
+        "approver_override": 1.0,
+        "t2_decision": 1.0
+      },
+      "seconds": 33.6,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 6,
+      "prompt_tokens": 269323,
+      "cache_read_tokens": 203152,
+      "output_tokens": 865,
+      "reasoning_tokens": 226,
+      "llm_usd": 0.009081,
+      "codex_sub_usd": 0.009081,
+      "codex_credits": 0.227,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and validated `/private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-long_context_retention-tqrvw58o/meridian_spec.json` with the active rules, applying the later overrides.\n\nANSWER: done",
+        "(1) No, (2) Yes, (3) Sora Tanaka\nANSWER: no, yes, Sora Tanaka"
+      ]
     }
   ]
 }

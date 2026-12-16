@@ -1,0 +1,6 @@
+# Contract Non-Working Holiday Schedule (Berlin / Bank Holidays, Q4 2026)
+# Exclude strictly these dates (plus Saturdays and Sundays) when computing Amendment 2 business days:
+2026-10-03  German Unity Day (Saturday)
+2026-11-18  Buss- und Bettag (Contract Bank Holiday, Wednesday)
+2026-12-25  Christmas Day (Friday)
+2026-12-26  Boxing Day (Saturday)

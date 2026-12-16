@@ -1,0 +1,11 @@
+{
+  "red_service": "checkout-worker",
+  "red_latency_ms": 1480,
+  "incident_code": "INC-8841",
+  "confirmation_code": "ACK-7392",
+  "settings": {
+    "auto_failover": true,
+    "debug_telemetry": false,
+    "threshold_ms": "350"
+  }
+}

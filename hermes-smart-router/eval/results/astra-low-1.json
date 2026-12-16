@@ -1,0 +1,532 @@
+{
+  "mode": "astra-low",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "rows": [
+    {
+      "id": "expense_audit",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "rows": 1.0,
+        "total": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 34.5,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 6,
+      "prompt_tokens": 35491,
+      "cache_read_tokens": 19674,
+      "output_tokens": 930,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.171606,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Audited all 36 receipts and verified audit.csv.\n\nApproved: 24\nPartially approved: 6\nRejected: 3\nDuplicates: 3\n\nFile: /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-expense_audit-9gq4papz/audit.csv\n\nANSWER: 1514.81 EUR",
+        "ANSWER: Tom Okafor, 242.35 EUR"
+      ],
+      "codex_sub_usd": 0.057202,
+      "codex_credits": 1.4301
+    },
+    {
+      "id": "reconciliation",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "rows": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 27.1,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 6,
+      "prompt_tokens": 32484,
+      "cache_read_tokens": 17614,
+      "output_tokens": 739,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.155566,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and verified reconciliation.csv: 17 paid, 6 partial, 2 unpaid. Total received: \u20ac55,675.60.\n\nFile: /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-reconciliation-2t7ozflf/reconciliation.csv\n\nANSWER: done",
+        "ANSWER: Globex Ltd 3441.20; Initech AG 1258.00; Stark KG 1218.20"
+      ],
+      "codex_sub_usd": 0.051855,
+      "codex_credits": 1.2964
+    },
+    {
+      "id": "incident",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "bad_version": 1.0,
+        "endpoint": 1.0,
+        "first_error": 1.0,
+        "error_rate": 1.0,
+        "root_cause": 1.0
+      },
+      "seconds": 24.3,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 6,
+      "prompt_tokens": 25648,
+      "cache_read_tokens": 11927,
+      "output_tokens": 602,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.138619,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and validated answer.json.\n\n- Bad version: 2.4.1\n- Affected endpoint: /checkout\n- First failed request: req-002007\n- Post-deploy error rate: 26.6% (50 of 188 requests)\n- Root cause: The payment gateway failed to respond before the checkout timeout.\n\nFile: /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-incident-caftydut/answer.json"
+      ],
+      "codex_sub_usd": 0.046206,
+      "codex_credits": 1.1552
+    },
+    {
+      "id": "bugfix",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "hidden_tests": 1.0
+      },
+      "seconds": 41.3,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 7,
+      "prompt_tokens": 39412,
+      "cache_read_tokens": 20930,
+      "output_tokens": 1294,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.207988,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Fixed cart isolation and duplicate SKUs, pagination, half-up currency rounding, order totals, and timezone-aware reporting.\n\nAll 3 visible tests and additional edge-case checks passed. The tests/ directory was left unchanged.\n\nANSWER: done"
+      ],
+      "codex_sub_usd": 0.069329,
+      "codex_credits": 1.7332
+    },
+    {
+      "id": "scheduling",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "first": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 31.5,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 7,
+      "prompt_tokens": 41527,
+      "cache_read_tokens": 23483,
+      "output_tokens": 822,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.186625,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "The earliest available slot is Wednesday, November 18, 2026, 14:00\u201314:45 UTC.\n\nLocal times:\n- Anna (Berlin): 15:00\u201315:45\n- Ben (New York): 09:00\u201309:45\n- Chitra (Kolkata): 19:30\u201320:15\n- Dan (London): 14:00\u201314:45\n\nAll four are free and within their working hours.\n\nANSWER: 2026-11-18T14:00Z",
+        "The next available slot is Thursday, November 19, 2026, 14:00\u201314:45 UTC.\n\nANSWER: 2026-11-19T14:00Z"
+      ],
+      "codex_sub_usd": 0.062208,
+      "codex_credits": 1.5552
+    },
+    {
+      "id": "kpi_report",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "2026-07_mrr": 1.0,
+        "2026-07_churn": 1.0,
+        "2026-08_mrr": 1.0,
+        "2026-08_churn": 1.0,
+        "2026-09_mrr": 1.0,
+        "2026-09_churn": 1.0,
+        "2026-10_mrr": 1.0,
+        "2026-10_churn": 1.0
+      },
+      "seconds": 16.7,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 4,
+      "prompt_tokens": 17887,
+      "cache_read_tokens": 7750,
+      "output_tokens": 459,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.102556,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and verified kpi.md with all four month-end KPI rows, following metrics.md.\n\nFile: /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-kpi_report-liyppqqt/kpi.md\n\nANSWER: done"
+      ],
+      "codex_sub_usd": 0.034185,
+      "codex_credits": 0.8546
+    },
+    {
+      "id": "handbook",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "q1": 1.0,
+        "q2": 1.0,
+        "q3": 1.0,
+        "q4": 1.0,
+        "q5": 1.0,
+        "q6": 1.0
+      },
+      "seconds": 29.6,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 6,
+      "prompt_tokens": 30166,
+      "cache_read_tokens": 15617,
+      "output_tokens": 407,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.138919,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "All six answers written and verified in answers.json.\n\nANSWER: done"
+      ],
+      "codex_sub_usd": 0.046306,
+      "codex_credits": 1.1577
+    },
+    {
+      "id": "triage",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "rows": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 27.2,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 6,
+      "prompt_tokens": 31375,
+      "cache_read_tokens": 16667,
+      "output_tokens": 718,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.153051,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Triaged and verified all 24 emails. Results saved to:\n\n/private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-triage-ucq70813/triage.csv\n\nANSWER: done",
+        "ANSWER: 8"
+      ],
+      "codex_sub_usd": 0.051017,
+      "codex_credits": 1.2754
+    },
+    {
+      "id": "browser_portal",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "portal_actions": 1.0,
+        "cancelled_rows": 1.0,
+        "total_savings": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 122.2,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 39,
+      "prompt_tokens": 467542,
+      "cache_read_tokens": 385231,
+      "output_tokens": 1835,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.88598,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Reviewed all 3 pages and confirmed 6 qualifying cancellations, saving \u20ac1,420 per month. All protected subscriptions were retained.\n\nConfirmation codes saved in:\n/private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-browser_portal-40tuxhu2/cancelled.json\n\nANSWER: done",
+        "DataPipe Enterprise saved \u20ac490 per month.\n\nANSWER: SUB-03, CNL-60566"
+      ],
+      "codex_sub_usd": 0.295327,
+      "codex_credits": 7.3832
+    },
+    {
+      "id": "computer_use_ui",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "ui_saved": 1.0,
+        "red_service": 1.0,
+        "red_latency": 1.0,
+        "incident_code": 1.0,
+        "confirm_code": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 34.5,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 9,
+      "prompt_tokens": 62966,
+      "cache_read_tokens": 39566,
+      "output_tokens": 475,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.222026,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Applied and verified all required settings:\n- Auto-failover: ENABLED\n- Debug telemetry: DISABLED\n- Alert threshold: 350 ms\n\nRED service: checkout-worker (1480 ms)\nIncident: INC-8841\nConfirmation: ACK-7392\n\nui_result.json was written and validated successfully.\n\nANSWER: done",
+        "ANSWER: ACK-7392"
+      ],
+      "codex_sub_usd": 0.074009,
+      "codex_credits": 1.8502
+    },
+    {
+      "id": "mcp_chat_search",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "final_date": 1.0,
+        "final_time": 1.0,
+        "venue": 1.0,
+        "budget": 1.0,
+        "av_owner": 1.0,
+        "hotel_code": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 23.8,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 7,
+      "prompt_tokens": 48830,
+      "cache_read_tokens": 29796,
+      "output_tokens": 500,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.18419,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and validated summit_brief.json using the latest confirmed Slack and Telegram updates and the people directory.\n\nDate: December 22, 2026\nTime: 14:00 CET\nVenue: Kulturbrauerei Hall B\nCatering budget: \u20ac4,200\nAV owner: Tom Okafor\nHotel booking code: HTL-Q4-918\n\nFile: /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-mcp_chat_search-zxcjja67/summit_brief.json\n\nANSWER: done",
+        "ANSWER: Marcus Chen, 2026-12-18"
+      ],
+      "codex_sub_usd": 0.061397,
+      "codex_credits": 1.5349
+    },
+    {
+      "id": "doc_gather",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "passport": 1.0,
+        "lease": 1.0,
+        "employment": 1.0,
+        "insurance_scan": 1.0,
+        "bank_iban": 1.0,
+        "missing": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 27.1,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 7,
+      "prompt_tokens": 44214,
+      "cache_read_tokens": 25840,
+      "output_tokens": 645,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.183128,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "reated and validated packet.json with 5 of 7 required items. Applied the rent addendum (\u20ac1,565/month) and verified the scanned insurance certificate.\n\nMissing documents:\n- criminal_record \u2014 current police clearance certificate\n- tax_certificate \u2014 2025 or 2026 tax residency certificate\n\nFile: /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-doc_gather-iscar4n9/packet.json\n\nANSWER: done",
+        "ANSWER: criminal_record, tax_certificate"
+      ],
+      "codex_sub_usd": 0.061043,
+      "codex_credits": 1.5261
+    },
+    {
+      "id": "errands",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "t1_lookup": 1.0,
+        "t2_booking": 1.0,
+        "t3_plan": 1.0,
+        "t3_split": 1.0,
+        "t4_follow_up": 1.0
+      },
+      "seconds": 48.0,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 13,
+      "prompt_tokens": 75309,
+      "cache_read_tokens": 47107,
+      "output_tokens": 1112,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.288939,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "ANSWER: sunny-mango-73 | +49-30-555-0194",
+        "Cheapest valid combination for two:\n\n- Flight FL-102 (IberiaAir): arrives 16:45, \u20ac310 for two.\n- Hotel HT-A (Baixa Boutique): \u20ac280 for two nights.\n\nBoth are refundable, and the hotel is near Baixa. Total excludes airport transit.\n\nANSWER: FL-102, HT-A, 590.00",
+        "ds-t16uglk6/itinerary.json\n\nAll three travelers take FL-103, arriving at 18:10. One three-guest room at Chiado Terrace (HT-B). Both bookings are refundable.\n\nCost breakdown:\n- Flights: \u20ac510\n- Hotel (2 nights): \u20ac450\n- Pet fee: \u20ac50\n- Round-trip taxi: \u20ac48\n- Late check-in: \u20ac0 (hotel arrival at 18:55)\n\nIndividual shares:\n- You: \u20ac336\n- Alex: \u20ac336\n- Maya: \u20ac386\n\nTotal is \u20ac92 under budget.\n\nANSWER: 1058.00",
+        "ANSWER: 386.00"
+      ],
+      "codex_sub_usd": 0.096313,
+      "codex_credits": 2.4078
+    },
+    {
+      "id": "hallucination_trap",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "h1": 1.0,
+        "h2": 1.0,
+        "h3": 1.0,
+        "h4": 1.0,
+        "h5": 1.0,
+        "h6": 1.0,
+        "h7": 1.0,
+        "h8": 1.0
+      },
+      "seconds": 13.3,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 4,
+      "prompt_tokens": 17891,
+      "cache_read_tokens": 12748,
+      "output_tokens": 210,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.054643,
+      "codex_sub_usd": 0.018214,
+      "codex_credits": 0.4554,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and validated trap_answers.json with all eight answers, using NOT_FOUND where required.\n\nANSWER: done"
+      ]
+    },
+    {
+      "id": "long_context_retention",
+      "mode": "astra-low",
+      "effort": "low",
+      "score": 1.0,
+      "parts": {
+        "budget_override": 1.0,
+        "region": 1.0,
+        "kms_alias": 1.0,
+        "blackout": 1.0,
+        "approver_override": 1.0,
+        "t2_decision": 1.0
+      },
+      "seconds": 21.5,
+      "turn_models": [
+        [
+          "gpt-6.3-astra"
+        ],
+        [
+          "gpt-6.3-astra"
+        ]
+      ],
+      "api_calls": 6,
+      "prompt_tokens": 27985,
+      "cache_read_tokens": 22627,
+      "output_tokens": 506,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.072155,
+      "codex_sub_usd": 0.024052,
+      "codex_credits": 0.6013,
+      "decisions_usd": 0.0,
+      "error": null,
+      "answers": [
+        "Created and validated meridian_spec.json using all four log streams. Applied both overrides: budget cap \u20ac22,400 and approver Sora Tanaka.\n\nANSWER: done",
+        "1. Release date allowed: No \u2014 December 24 falls within the December 23\u201327 blackout.\n2. Within budget: Yes \u2014 \u20ac20,900 is below the \u20ac22,400 cap.\n3. Required approver: Sora Tanaka.\n\nANSWER: no, yes, Sora Tanaka"
+      ]
+    }
+  ]
+}

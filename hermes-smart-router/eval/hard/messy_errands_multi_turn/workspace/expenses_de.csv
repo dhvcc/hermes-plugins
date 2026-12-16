@@ -1,0 +1,7 @@
+invoice_id;vendor;currency;net_amount
+EX-101;Bahn Business;EUR;1.240,50
+EX-102;CloudHost AG;CHF;850,00
+EX-103;PrintWerk GmbH;EUR;319,25
+EX-104;Zurich Catering;CHF;420,50
+EX-104;Zurich Catering;CHF;420,50
+EX-105;Taxi Berlin;EUR;64,80

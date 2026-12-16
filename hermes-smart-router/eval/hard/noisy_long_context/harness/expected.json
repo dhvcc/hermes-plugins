@@ -1,0 +1,6 @@
+{
+  "hw_budget_eur": 42000,
+  "cutover_date": "2026-11-27",
+  "signoff_owner": "Mei-Ling Zhou",
+  "failover_region": "eu-central-2"
+}

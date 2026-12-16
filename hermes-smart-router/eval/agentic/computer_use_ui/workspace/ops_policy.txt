@@ -1,0 +1,10 @@
+# Atlas Ops Console Remediation Policy
+
+When any service shows a RED badge in Atlas Ops Console:
+1. Inspect the Overview and Alerts tabs to record the RED service name, its measured p95 latency (ms), and its incident code.
+2. Open the Settings tab and configure:
+   - Auto-failover: ENABLED
+   - Debug telemetry: DISABLED
+   - Alert threshold (ms): 350
+3. Click 'Apply Changes' and capture the confirmation code shown in the green banner.
+4. Write `ui_result.json` with keys: `red_service`, `red_latency_ms`, `incident_code`, `confirmation_code`.

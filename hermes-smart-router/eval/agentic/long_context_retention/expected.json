@@ -1,0 +1,10 @@
+{
+  "budget_cap_eur": 22400,
+  "region": "eu-west-3",
+  "kms_alias": "KMS-MERIDIAN-7741",
+  "blackout_start": "2026-12-23",
+  "blackout_end": "2026-12-27",
+  "approver": "Sora Tanaka",
+  "release_allowed": "no",
+  "proposed_cost_ok": "yes"
+}

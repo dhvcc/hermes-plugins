@@ -1,9 +1,9 @@
-"""Session state, Hermes hook handlers and the per-turn routing plan.
+"""Session state, Hermes hook handlers and the per-turn 3-tier routing plan.
 
-The Decisions API classifies each user turn; without an answer the turn stays native.
-One decision per user turn, pinned for every API call of that turn (tool loops never switch
-model mid-turn). Any error on a routed call returns the rest of the turn to native Hermes;
-Hermes alone retries, backs off and falls back.
+The Decisions API classifies each user turn into light, standard or heavy; without an answer the
+turn stays native. One decision per user turn, pinned for every API call of that turn (tool loops
+never switch model mid-turn). Any error on a routed call returns the rest of the turn to native
+Hermes; Hermes alone retries, backs off and falls back.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from typing import Any, Callable, Optional
 Classify = Callable[[Any, Any, str], Optional[tuple[str, float]]]
 
 from . import hermes_api
-from .decisions import HEAVY, LIGHT, TIERS
+from .decisions import HEAVY, LIGHT, STANDARD, TIERS
 from .policy import CacheMark, Price, Stats, choose
 from .settings import EFFORTS, Settings
 
@@ -30,11 +30,12 @@ CATALOG_TTL_S = 600.0
 UNAVAILABLE_BLOCK_S = 3600.0
 EXHAUSTED_BLOCK_S = 900.0
 CLASSIFIER_COOLDOWN_S = 300.0
+CONTEXT_SAFETY_MARGIN = 0.90
 _UNAVAILABLE = ("model not found", "model_not_found", "unknown model", "unsupported model", "does not exist",
                 "model is not supported", "model is not available", "model unavailable", "do not have access")
 _EXHAUSTED = ("exhausted", "usage limit", "quota", "rate limit", "too many requests")
 LONG_CONTEXT_SUFFIX = "-900k"
-_TEXT_PARTS = frozenset({"text", "input_text", "output_text"})
+_SUPPORTED_PARTS = frozenset({"text", "input_text", "output_text", "image_url", "input_image"})
 
 
 def never_raise(fn):
@@ -63,7 +64,7 @@ class Session:
     turn_id: str = ""
     tier: Optional[str] = None
     p_heavy: float = 0.0
-    pair: tuple[str, ...] = ()
+    group: tuple[str, str, str] = ("", "", "")
     turn_started: float = 0.0
     last_api_end: float = 0.0
     calls: int = 0
@@ -74,18 +75,25 @@ class Session:
 
 class Router:
     def __init__(self, settings: Settings, *, classify: Optional[Classify] = None,
-                 price: Price = hermes_api.price,
+                 price: Optional[Price] = None,
                  catalog: Callable[[], frozenset[str]] = hermes_api.catalog,
                  estimate_tokens: Callable[[list, Optional[list]], int] = hermes_api.estimate_tokens,
                  clamp_effort: Callable[[str, str], Optional[str]] = hermes_api.clamp_effort,
+                 context_window: Callable[[str], int] = hermes_api.context_window,
                  clock: Callable[[], float] = time.monotonic) -> None:
         self.settings = settings
-        self.pairs = [settings.models, tuple(m + LONG_CONTEXT_SUFFIX for m in settings.models)]
-        self._price = price
+        self.groups: list[tuple[str, str, str]] = [
+            settings.models,
+            tuple(m + LONG_CONTEXT_SUFFIX for m in settings.models),
+        ]
+        self._price: Price = price or functools.partial(hermes_api.price, cost_basis=settings.cost_basis)
         self._catalog = catalog
         self._estimate_tokens = estimate_tokens
         self._clamp_effort = clamp_effort
-        self._classify: Optional[Classify] = classify or hermes_api.decisions_classifier(settings.api_key_env)
+        self._context_window = context_window
+        self._classify: Optional[Classify] = classify or hermes_api.decisions_classifier(
+            settings.api_key_env, settings.decisions_url,
+        )
         self._classifier_down_until = float("-inf")
         self._clock = clock
         self._sessions: OrderedDict[str, Session] = OrderedDict()
@@ -100,8 +108,8 @@ class Router:
                 platform: str = "", parent_session_id: str = "", conversation_history: Any = None,
                 **_: Any) -> None:
         """``pre_llm_call``: classify once per user turn. Never injects context."""
-        pair = self._pair(model)
-        if not (session_id and turn_id and pair) or parent_session_id:
+        group = self._group(model)
+        if not (session_id and turn_id and group) or parent_session_id:
             return None
         if platform in self.settings.skip_platforms:
             return None
@@ -119,9 +127,9 @@ class Router:
                 session.stats.close_turn(turn_s=session.last_api_end - session.turn_started,
                                          gap_s=now - session.last_api_end, calls=session.calls)
             if tier:
-                session.stats.observe_tier(tier == HEAVY)
+                session.stats.observe_tier(tier)
             session.turn_id, session.tier, session.p_heavy, session.turn_started = turn_id, tier, p_heavy, now
-            session.pair = pair
+            session.group = group
             session.calls, session.pin = 0, None
         return None
 
@@ -179,7 +187,7 @@ class Router:
         requested = dict(params.get("reasoning_config") or {})
         with self._lock:
             session = self._sessions.get(session_id)
-            if session is None or not session.tier or model not in session.pair:
+            if session is None or not session.tier or model not in session.group:
                 return None
             pin = session.pin if session.pin and session.pin.turn_id == session.turn_id else None
         if pin is None:
@@ -203,18 +211,51 @@ class Router:
 
     def _decide(self, session_id: str, session: Session, model: str, requested: dict, prompt_tokens: int) -> Pin:
         native = Pin(session.turn_id, model, requested.get("effort"), applied=False)
-        light, heavy = session.pair
+        light, standard, heavy = session.group
         tier = session.tier
-        usable = [m for m in (light, heavy) if m == model or self._available(m)]
-        if tier == HEAVY or light not in usable:
-            target, reason = heavy, "heavy task" if tier == HEAVY else f"{light} unavailable"
-        elif heavy not in usable:
-            target, reason = light, f"{heavy} unavailable"
+        usable = {
+            m for m in session.group
+            if (m == model or self._available(m)) and self._fits_context(m, model, prompt_tokens)
+        }
+        if not usable:
+            return native
+
+        def pick_first(order: tuple[str, ...]) -> str:
+            return next((m for m in order if m in usable), model)
+
+        tier_models = {
+            LIGHT: pick_first((light, standard, heavy)),
+            STANDARD: pick_first((standard, heavy, light)),
+            HEAVY: pick_first((heavy, standard, light)),
+        }
+
+        if tier == HEAVY:
+            target = tier_models[HEAVY]
+            reason = "heavy task" if target == heavy else f"{heavy} unavailable"
+        elif tier == STANDARD:
+            candidates = [m for m in (standard, heavy) if m in usable]
+            if not candidates:
+                target, reason = tier_models[STANDARD], f"{standard}/{heavy} unavailable"
+            elif len(candidates) == 1:
+                target = candidates[0]
+                reason = "standard task" if target == standard else f"{standard} unavailable"
+            else:
+                choice = choose(tier_models, candidates, prompt_tokens=prompt_tokens, now=self._clock(),
+                                cache=session.cache, stats=session.stats,
+                                ttl=self.settings.cache_ttl_seconds, price=self._price)
+                target, reason = choice.model, choice.reason
         else:
-            choice = choose(light, heavy, prompt_tokens=prompt_tokens, now=self._clock(), cache=session.cache,
-                            stats=session.stats, ttl=self.settings.cache_ttl_seconds, price=self._price)
-            target, reason = choice.model, choice.reason
-        effort = self._effort(target, tier, requested.get("effort"))
+            candidates = [m for m in (light, standard, heavy) if m in usable]
+            if len(candidates) == 1:
+                target = candidates[0]
+                reason = "light task" if target == light else f"{light} unavailable"
+            else:
+                choice = choose(tier_models, candidates, prompt_tokens=prompt_tokens, now=self._clock(),
+                                cache=session.cache, stats=session.stats,
+                                ttl=self.settings.cache_ttl_seconds, price=self._price)
+                target, reason = choice.model, choice.reason
+
+        effort = self._effort(target, tier, requested.get("effort"), session.group)
         if target not in usable or (effort is None and tier != HEAVY):
             return native
         pin = Pin(session.turn_id, target, effort, applied=self.settings.mode == "route")
@@ -231,7 +272,7 @@ class Router:
         except Exception as exc:
             if getattr(exc, "code", None) in (401, 403):
                 self._classify = None
-                log.warning("smart-router: Decisions API rejected the OpenAI key; routing off until restart")
+                log.warning("smart-router: Decisions API rejected the API key; routing off until restart")
                 return None
             self._classifier_down_until = self._clock() + CLASSIFIER_COOLDOWN_S
             log.warning("smart-router: Decisions API failed (%s); routing off for %d min",
@@ -239,28 +280,50 @@ class Router:
             return None
         return result if result and result[0] in TIERS else None
 
-    def _effort(self, model: str, tier: Optional[str], requested: Any) -> Optional[str]:
-        """Heavy turns keep the user's effort; lighter turns use the tier effort, never above the user's."""
+    def _effort(self, target: str, tier: Optional[str], requested: Any, group: tuple[str, str, str]) -> Optional[str]:
+        """Tier effort capped at the user's effort.
+
+        Heavy turns on the configured heavy model use `heavy_effort` (default ``low`` for Astra)
+        capped at the user's effort, or inherit the user's effort when `heavy_effort == 'inherit'`
+        or when a heavy turn had to degrade to a smaller model because the heavy model was unavailable.
+        """
+        _, _, heavy = group
         if tier == HEAVY:
-            return self._clamp_effort(model, requested) if isinstance(requested, str) and requested else None
-        wanted = self.settings.light_effort if tier == LIGHT else self.settings.standard_effort
+            if target != heavy or self.settings.heavy_effort == "inherit":
+                return self._clamp_effort(target, requested) if isinstance(requested, str) and requested else None
+            wanted = self.settings.heavy_effort
+        elif tier == LIGHT:
+            wanted = self.settings.light_effort
+        else:
+            wanted = self.settings.standard_effort
         if requested in EFFORTS and EFFORTS.index(requested) < EFFORTS.index(wanted):
             wanted = requested
-        return self._clamp_effort(model, wanted)
+        return self._clamp_effort(target, wanted)
 
-    def _pair(self, model: str) -> tuple[str, ...]:
-        return next((pair for pair in self.pairs if model in pair), ())
+    def _group(self, model: str) -> Optional[tuple[str, str, str]]:
+        return next((group for group in self.groups if model in group), None)
+
+    def _fits_context(self, candidate: str, native_model: str, prompt_tokens: int) -> bool:
+        if candidate == native_model:
+            return True
+        try:
+            limit = int(self._context_window(candidate) or 0)
+        except Exception:
+            return False
+        if limit <= 0:
+            return False
+        return prompt_tokens <= int(limit * CONTEXT_SAFETY_MARGIN)
 
     def _eligible(self, model: str, messages: list, params: dict) -> bool:
-        if not self._pair(model):
+        if not self._group(model):
             return False
         if params.get("provider") != "openai-codex" or params.get("is_codex_backend") is not True:
             return False
-        if params.get("context_management") or params.get("request_overrides"):
+        if params.get("request_overrides") or not _routable_context_management(params.get("context_management")):
             return False
         if (params.get("reasoning_config") or {}).get("enabled") is False:
             return False
-        return all(_plain_message(message) for message in messages)
+        return all(_supported_message(message) for message in messages)
 
     def _available(self, model: str) -> bool:
         now = self._clock()
@@ -276,15 +339,15 @@ class Router:
 
     def _served_model(self, session: Session, model: str, response_model: Any) -> Optional[str]:
         served = str(response_model or "")
-        for candidate in session.pair:
-            if served == _wire(candidate) or served.startswith(_wire(candidate) + "-2"):
+        for candidate in dict.fromkeys(session.group):
+            if candidate and (served == _wire(candidate) or served.startswith(_wire(candidate) + "-2")):
                 return candidate
         if served:
             return None
         pin = session.pin
         if pin and pin.applied and not pin.suspended and pin.turn_id == session.turn_id:
             return pin.model
-        return model if model in session.pair else None
+        return model if model in session.group else None
 
     def _session(self, session_id: str, now: float) -> Session:
         """Hermes fires ``on_session_end`` after every turn, so state is evicted by idleness and count instead."""
@@ -301,12 +364,19 @@ def _wire(model: str) -> str:
     return model.removesuffix(LONG_CONTEXT_SUFFIX)
 
 
-def _plain_message(message: Any) -> bool:
+def _routable_context_management(value: Any) -> bool:
+    """Allow Hermes's automatic Codex compaction threshold (stripped on model switch); reject unknown entries."""
+    if not value:
+        return True
+    return isinstance(value, list) and all(isinstance(item, dict) and item.get("type") == "compaction" for item in value)
+
+
+def _supported_message(message: Any) -> bool:
     if not isinstance(message, dict):
         return False
     content = message.get("content")
     if isinstance(content, list) and any(
-            not isinstance(part, dict) or part.get("type") not in _TEXT_PARTS for part in content):
+            not isinstance(part, dict) or part.get("type") not in _SUPPORTED_PARTS for part in content):
         return False
     return not any(isinstance(item, dict) and item.get("type") == "compaction"
                    for item in message.get("codex_reasoning_items") or ())

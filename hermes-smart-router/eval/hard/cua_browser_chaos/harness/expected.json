@@ -1,0 +1,17 @@
+{
+  "cancelled_ids": [
+    "ACC-102",
+    "ACC-107",
+    "ACC-109",
+    "ACC-114"
+  ],
+  "protected_id": "ACC-104",
+  "cua_saved": {
+    "retry_limit": 3,
+    "circuit_breaker": true,
+    "drain_mode": false,
+    "pager_threshold": 92,
+    "slack_webhook": true
+  },
+  "save_token": "RG-8472"
+}

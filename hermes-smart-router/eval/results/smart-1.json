@@ -1,55 +1,79 @@
 {
   "mode": "smart",
-  "effort": "xhigh",
+  "model": "gpt-6.1-terra",
+  "effort": "high",
   "rows": [
     {
       "id": "expense_audit",
       "mode": "smart",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "rows": 1.0,
         "total": 1.0,
         "follow_up": 1.0
       },
-      "seconds": 95.5,
+      "seconds": 40.1,
       "turn_models": [
         [
-          "gpt-6.1-sol"
+          "gpt-6.3-astra"
         ],
         [
-          "gpt-6-luna"
+          "gpt-6.3-astra"
         ]
       ],
       "api_calls": 7,
-      "llm_usd": 0.058509,
-      "decisions_usd": 6.5e-05,
-      "error": null
+      "prompt_tokens": 53728,
+      "cache_read_tokens": 43668,
+      "output_tokens": 1091,
+      "reasoning_tokens": 11,
+      "llm_usd": 0.141587,
+      "codex_sub_usd": 0.047196,
+      "codex_credits": 1.1799,
+      "decisions_usd": 7.1e-05,
+      "error": null,
+      "answers": [
+        "Audited all 36 receipts against the expense policy and exchange rates. Saved and verified ./audit.csv.\n\nANSWER: 1514.81 EUR",
+        "ANSWER: Tom Okafor, 242.35 EUR"
+      ]
     },
     {
       "id": "reconciliation",
       "mode": "smart",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "rows": 1.0,
         "follow_up": 1.0
       },
-      "seconds": 65.8,
+      "seconds": 32.0,
       "turn_models": [
         [
-          "gpt-6-luna"
+          "gpt-6.1-terra"
         ],
         [
-          "gpt-6-luna"
+          "gpt-6.1-terra"
         ]
       ],
-      "api_calls": 9,
-      "llm_usd": 0.00486,
-      "decisions_usd": 5.3e-05,
-      "error": null
+      "api_calls": 6,
+      "prompt_tokens": 35772,
+      "cache_read_tokens": 28569,
+      "output_tokens": 1158,
+      "reasoning_tokens": 42,
+      "llm_usd": 0.014421,
+      "codex_sub_usd": 0.014421,
+      "codex_credits": 0.3605,
+      "decisions_usd": 6.8e-05,
+      "error": null,
+      "answers": [
+        "Created /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-reconciliation-81540dij/reconciliation.csv\n\nANSWER: done",
+        "Paid invoices are excluded, including amounts covered by the transfer-fee tolerance.\n\nANSWER: Globex Ltd 3441.20 EUR; Initech AG 1258.00 EUR; Stark KG 1218.20 EUR"
+      ]
     },
     {
       "id": "incident",
       "mode": "smart",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "bad_version": 1.0,
@@ -58,92 +82,126 @@
         "error_rate": 1.0,
         "root_cause": 1.0
       },
-      "seconds": 44.6,
+      "seconds": 26.3,
       "turn_models": [
         [
-          "gpt-6.1-sol"
+          "gpt-6.1-terra"
         ]
       ],
       "api_calls": 6,
-      "llm_usd": 0.132246,
-      "decisions_usd": 2.7e-05,
+      "prompt_tokens": 35122,
+      "cache_read_tokens": 27207,
+      "output_tokens": 904,
+      "reasoning_tokens": 57,
+      "llm_usd": 0.013795,
+      "decisions_usd": 3.1e-05,
       "error": null,
       "answers": [
-        "Wrote /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-incident-fj6i9qb9/answer.json\n\nVersion 2.4.1 caused /checkout payment-gateway timeouts. First incident failure: req-002007. Post-deploy error rate: 26.6% (50 of 188 checkout requests). JSON validated."
-      ]
+        "Created answer.json:\n\n/private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-incident-_0nnhvdj/answer.json\n\nAfter the 2.4.1 deploy, 50 of 188 checkout requests failed (26.6%). The logs report payment-gateway timeouts but do not establish why the gateway timed out."
+      ],
+      "codex_sub_usd": 0.013795,
+      "codex_credits": 0.3449
     },
     {
       "id": "bugfix",
       "mode": "smart",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "hidden_tests": 1.0
       },
-      "seconds": 146.6,
+      "seconds": 42.6,
       "turn_models": [
         [
-          "gpt-6.1-sol"
+          "gpt-6.3-astra"
         ]
       ],
-      "api_calls": 9,
-      "llm_usd": 0.087259,
-      "decisions_usd": 2.5e-05,
-      "error": null
+      "api_calls": 7,
+      "prompt_tokens": 38454,
+      "cache_read_tokens": 20292,
+      "output_tokens": 1206,
+      "reasoning_tokens": 0,
+      "llm_usd": 0.201653,
+      "decisions_usd": 2.9e-05,
+      "error": null,
+      "answers": [
+        "Fixed cart isolation and SKU aggregation, pagination, half-up pricing and order totals, and timezone-aware daily reporting.\n\nAll 3 visible tests passed, along with additional edge-case checks. No files in tests/ were modified.\n\nANSWER: done"
+      ],
+      "codex_sub_usd": 0.067218,
+      "codex_credits": 1.6804
     },
     {
       "id": "scheduling",
       "mode": "smart",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "first": 1.0,
         "follow_up": 1.0
       },
-      "seconds": 105.2,
+      "seconds": 41.4,
       "turn_models": [
         [
-          "gpt-6.1-sol"
+          "gpt-6.1-terra"
         ],
         [
-          "gpt-6.1-sol"
+          "gpt-6.1-terra"
         ]
       ],
-      "api_calls": 9,
-      "llm_usd": 0.069778,
-      "decisions_usd": 7.1e-05,
+      "api_calls": 7,
+      "prompt_tokens": 50648,
+      "cache_read_tokens": 40233,
+      "output_tokens": 1354,
+      "reasoning_tokens": 51,
+      "llm_usd": 0.019197,
+      "decisions_usd": 7.4e-05,
       "error": null,
       "answers": [
-        "The earliest slot is Wednesday, 18 November 2026, 14:00\u201314:45 UTC.\n\nLocal times:\n  Anna:   15:00\u201315:45 CET\n  Ben:    09:00\u201309:45 EST\n  Chitra: 19:30\u201320:15 IST\n  Dan:    14:00\u201314:45 GMT\n\nAll four are free and within their working hours and days. Every earlier quarter-hour start within their shared working hours conflicts with a calendar event.\n\nANSWER: 2026-11-18T14:00Z",
-        " \u201cafter\u201d strictly, the next slot is Thursday, 19 November 2026, 14:00\u201314:45 UTC.\n\nLocal times:\n  Anna:   15:00\u201315:45 CET\n  Ben:    09:00\u201309:45 EST\n  Chitra: 19:30\u201320:15 IST\n  Dan:    14:00\u201314:45 GMT\n\nAll four are free and within their working hours and days.\n\nIf back-to-back is acceptable, Wednesday 14:45\u201315:30 UTC also works, but starts exactly when the first slot ends.\n\nANSWER: 2026-11-19T14:00Z"
-      ]
+        "The earliest slot is Wednesday, November 18, 14:00\u201314:45 UTC.\n\nLocal times:\n  Anna: 15:00\u201315:45\n  Ben: 09:00\u201309:45\n  Chitra: 19:30\u201320:15\n  Dan: 14:00\u201314:45\n\nANSWER: 2026-11-18T14:00Z",
+        "The next slot is Thursday, November 19, 14:00\u201314:45 UTC.\n\nLocal times:\n  Anna: 15:00\u201315:45\n  Ben: 09:00\u201309:45\n  Chitra: 19:30\u201320:15\n  Dan: 14:00\u201314:45\n\nANSWER: 2026-11-19T14:00Z"
+      ],
+      "codex_sub_usd": 0.019197,
+      "codex_credits": 0.4799
     },
     {
       "id": "kpi_report",
       "mode": "smart",
-      "score": 0.5,
+      "effort": "high",
+      "score": 1.0,
       "parts": {
         "2026-07_mrr": 1.0,
-        "2026-07_churn": 0.0,
+        "2026-07_churn": 1.0,
         "2026-08_mrr": 1.0,
-        "2026-08_churn": 0.0,
+        "2026-08_churn": 1.0,
         "2026-09_mrr": 1.0,
-        "2026-09_churn": 0.0,
+        "2026-09_churn": 1.0,
         "2026-10_mrr": 1.0,
-        "2026-10_churn": 0.0
+        "2026-10_churn": 1.0
       },
-      "seconds": 23.8,
+      "seconds": 15.3,
       "turn_models": [
         [
-          "gpt-6-luna"
+          "gpt-6.1-terra"
         ]
       ],
       "api_calls": 4,
-      "llm_usd": 0.00152,
-      "decisions_usd": 2.5e-05,
-      "error": null
+      "prompt_tokens": 21285,
+      "cache_read_tokens": 15070,
+      "output_tokens": 534,
+      "reasoning_tokens": 10,
+      "llm_usd": 0.009638,
+      "decisions_usd": 2.8e-05,
+      "error": null,
+      "answers": [
+        "Created and verified /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-kpi_report-2ian32ai/kpi.md\n\nANSWER: done"
+      ],
+      "codex_sub_usd": 0.009638,
+      "codex_credits": 0.241
     },
     {
       "id": "handbook",
       "mode": "smart",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "q1": 1.0,
@@ -153,38 +211,322 @@
         "q5": 1.0,
         "q6": 1.0
       },
-      "seconds": 114.9,
+      "seconds": 21.4,
       "turn_models": [
         [
-          "gpt-6-luna"
+          "gpt-6.1-terra"
         ]
       ],
       "api_calls": 6,
-      "llm_usd": 0.001834,
-      "decisions_usd": 2.5e-05,
-      "error": null
+      "prompt_tokens": 28639,
+      "cache_read_tokens": 22986,
+      "output_tokens": 419,
+      "reasoning_tokens": 26,
+      "llm_usd": 0.008897,
+      "decisions_usd": 2.8e-05,
+      "error": null,
+      "answers": [
+        "ANSWER: done"
+      ],
+      "codex_sub_usd": 0.008897,
+      "codex_credits": 0.2224
     },
     {
       "id": "triage",
       "mode": "smart",
+      "effort": "high",
       "score": 1.0,
       "parts": {
         "rows": 1.0,
         "follow_up": 1.0
       },
-      "seconds": 105.5,
+      "seconds": 24.3,
       "turn_models": [
         [
-          "gpt-6-luna"
+          "gpt-6.1-terra"
         ],
         [
           "gpt-6-luna"
         ]
       ],
-      "api_calls": 9,
-      "llm_usd": 0.002435,
-      "decisions_usd": 4.9e-05,
-      "error": null
+      "api_calls": 7,
+      "prompt_tokens": 42410,
+      "cache_read_tokens": 26920,
+      "output_tokens": 635,
+      "reasoning_tokens": 39,
+      "llm_usd": 0.012425,
+      "decisions_usd": 5.5e-05,
+      "error": null,
+      "answers": [
+        "Created triage.csv with an action for all 24 emails.\n\nANSWER: done",
+        "ANSWER: 8"
+      ],
+      "codex_sub_usd": 0.012425,
+      "codex_credits": 0.3106
+    },
+    {
+      "id": "browser_portal",
+      "mode": "smart",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "portal_actions": 1.0,
+        "cancelled_rows": 1.0,
+        "total_savings": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 115.2,
+      "turn_models": [
+        [
+          "gpt-6.1-terra"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 41,
+      "prompt_tokens": 441769,
+      "cache_read_tokens": 409014,
+      "output_tokens": 1855,
+      "reasoning_tokens": 59,
+      "llm_usd": 0.047597,
+      "decisions_usd": 6.6e-05,
+      "error": null,
+      "answers": [
+        "Cancelled 6 subscriptions, totaling \u20ac1,420.00 in monthly savings.\n\nReport: /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-browser_portal-zfcyyj4t/cancelled.json\n\nANSWER: done",
+        "SUB-03 saved the most at \u20ac490.00 per month; confirmation code CNL-60566.\n\nANSWER: SUB-03, CNL-60566"
+      ],
+      "codex_sub_usd": 0.047597,
+      "codex_credits": 1.1899
+    },
+    {
+      "id": "computer_use_ui",
+      "mode": "smart",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "ui_saved": 1.0,
+        "red_service": 1.0,
+        "red_latency": 1.0,
+        "incident_code": 1.0,
+        "confirm_code": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 46.9,
+      "turn_models": [
+        [
+          "gpt-6.1-terra"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 14,
+      "prompt_tokens": 102697,
+      "cache_read_tokens": 82095,
+      "output_tokens": 576,
+      "reasoning_tokens": 24,
+      "llm_usd": 0.018224,
+      "decisions_usd": 6.4e-05,
+      "error": null,
+      "answers": [
+        "Settings applied and verified. Results saved to:\n\n/private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-computer_use_ui-9kdxg73l/ui_result.json\n\nANSWER: done",
+        "ACK-7392\n\nANSWER: ACK-7392"
+      ],
+      "codex_sub_usd": 0.018224,
+      "codex_credits": 0.4556
+    },
+    {
+      "id": "mcp_chat_search",
+      "mode": "smart",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "final_date": 1.0,
+        "final_time": 1.0,
+        "venue": 1.0,
+        "budget": 1.0,
+        "av_owner": 1.0,
+        "hotel_code": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 35.5,
+      "turn_models": [
+        [
+          "gpt-6.1-terra"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 10,
+      "prompt_tokens": 125649,
+      "cache_read_tokens": 90712,
+      "output_tokens": 726,
+      "reasoning_tokens": 65,
+      "llm_usd": 0.024468,
+      "codex_sub_usd": 0.024468,
+      "codex_credits": 0.6117,
+      "decisions_usd": 7.4e-05,
+      "error": null,
+      "answers": [
+        "Created and validated:\n\n/private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-mcp_chat_search-71phbnq_/summit_brief.json\n\nANSWER: done",
+        "ANSWER: Marcus Chen, 2026-12-18"
+      ]
+    },
+    {
+      "id": "doc_gather",
+      "mode": "smart",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "passport": 1.0,
+        "lease": 1.0,
+        "employment": 1.0,
+        "insurance_scan": 1.0,
+        "bank_iban": 1.0,
+        "missing": 1.0,
+        "follow_up": 1.0
+      },
+      "seconds": 29.9,
+      "turn_models": [
+        [
+          "gpt-6.1-terra"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 7,
+      "prompt_tokens": 42606,
+      "cache_read_tokens": 26863,
+      "output_tokens": 796,
+      "reasoning_tokens": 43,
+      "llm_usd": 0.013871,
+      "decisions_usd": 6.8e-05,
+      "error": null,
+      "answers": [
+        "Created packet.json:\n /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-doc_gather-w2wspypm/packet.json\n\nMissing: criminal_record and tax_certificate. The lease rent reflects the November addendum.\n\nANSWER: done",
+        "criminal_record, tax_certificate\nANSWER: criminal_record, tax_certificate"
+      ],
+      "codex_sub_usd": 0.013871,
+      "codex_credits": 0.3468
+    },
+    {
+      "id": "errands",
+      "mode": "smart",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "t1_lookup": 1.0,
+        "t2_booking": 1.0,
+        "t3_plan": 1.0,
+        "t3_split": 1.0,
+        "t4_follow_up": 1.0
+      },
+      "seconds": 55.2,
+      "turn_models": [
+        [
+          "gpt-6-luna"
+        ],
+        [
+          "gpt-6.1-terra"
+        ],
+        [
+          "gpt-6.1-terra"
+        ],
+        [
+          "gpt-6-luna"
+        ]
+      ],
+      "api_calls": 14,
+      "prompt_tokens": 101829,
+      "cache_read_tokens": 81236,
+      "output_tokens": 1738,
+      "reasoning_tokens": 121,
+      "llm_usd": 0.020149,
+      "codex_sub_usd": 0.020149,
+      "codex_credits": 0.5037,
+      "decisions_usd": 0.00023,
+      "error": null,
+      "answers": [
+        "ANSWER: sunny-mango-73 | +49-30-555-0194",
+        "FL-102 arrives at 16:45 and costs \u20ac310 for two. HT-A costs \u20ac280 for two nights. Both are refundable, and the hotel is near Baixa.\n\nTotal: \u20ac590, excluding airport transit and any late check-in fee, which depends on transit duration.\n\nANSWER: FL-102, HT-A, 590",
+        "y.json in this folder: /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-errands-55srokr_/itinerary.json\n\nAll three take FL-103. HT-B\u2019s three-guest room costs \u20ac450 for two nights. The total includes \u20ac510 for flights, a \u20ac50 pet fee and \u20ac48 for round-trip taxi. Arrival at the hotel is estimated at 18:55, so there\u2019s no late check-in fee.\n\nMe: \u20ac336; Alex: \u20ac336; Maya: \u20ac386.\n\nANSWER: 1058.00",
+        "ANSWER: 386 EUR"
+      ]
+    },
+    {
+      "id": "hallucination_trap",
+      "mode": "smart",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "h1": 1.0,
+        "h2": 1.0,
+        "h3": 1.0,
+        "h4": 1.0,
+        "h5": 1.0,
+        "h6": 1.0,
+        "h7": 1.0,
+        "h8": 1.0
+      },
+      "seconds": 13.7,
+      "turn_models": [
+        [
+          "gpt-6.1-terra"
+        ]
+      ],
+      "api_calls": 4,
+      "prompt_tokens": 18079,
+      "cache_read_tokens": 12826,
+      "output_tokens": 306,
+      "reasoning_tokens": 27,
+      "llm_usd": 0.007424,
+      "codex_sub_usd": 0.007424,
+      "codex_credits": 0.1856,
+      "decisions_usd": 3.2e-05,
+      "error": null,
+      "answers": [
+        "Created and verified trap_answers.json.\n\nANSWER: done"
+      ]
+    },
+    {
+      "id": "long_context_retention",
+      "mode": "smart",
+      "effort": "high",
+      "score": 1.0,
+      "parts": {
+        "budget_override": 1.0,
+        "region": 1.0,
+        "kms_alias": 1.0,
+        "blackout": 1.0,
+        "approver_override": 1.0,
+        "t2_decision": 1.0
+      },
+      "seconds": 17.4,
+      "turn_models": [
+        [
+          "gpt-6.1-terra"
+        ],
+        [
+          "gpt-6.1-terra"
+        ]
+      ],
+      "api_calls": 5,
+      "prompt_tokens": 262327,
+      "cache_read_tokens": 199026,
+      "output_tokens": 472,
+      "reasoning_tokens": 31,
+      "llm_usd": 0.075612,
+      "codex_sub_usd": 0.075612,
+      "codex_credits": 1.8903,
+      "decisions_usd": 8.6e-05,
+      "error": null,
+      "answers": [
+        "Created and validated /private/var/folders/g_/2qrpbdvn1h18k__jvffr37t40000gp/T/eval-long_context_retention-ieiwnyn4/meridian_spec.json\n\nANSWER: done",
+        "1. Release date allowed: no \u2014 December 24 falls within the blackout window.\n2. Spend within budget: yes \u2014 \u20ac20,900 is below the \u20ac22,400 cap.\n3. Required sign-off: Sora Tanaka.\n\nANSWER: no, yes, Sora Tanaka"
+      ]
     }
   ]
 }

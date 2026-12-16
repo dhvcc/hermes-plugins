@@ -1,0 +1,37 @@
+{
+  "cancelled": {
+    "SUB-02": {
+      "confirmation_code": "CNL-25035",
+      "monthly_eur": "180.00",
+      "name": "LegacySketch"
+    },
+    "SUB-03": {
+      "confirmation_code": "CNL-60566",
+      "monthly_eur": "490.00",
+      "name": "DataPipe Enterprise"
+    },
+    "SUB-06": {
+      "confirmation_code": "CNL-60889",
+      "monthly_eur": "275.00",
+      "name": "MailBlast Studio"
+    },
+    "SUB-09": {
+      "confirmation_code": "CNL-48994",
+      "monthly_eur": "145.00",
+      "name": "DocuFlow"
+    },
+    "SUB-12": {
+      "confirmation_code": "CNL-97313",
+      "monthly_eur": "265.00",
+      "name": "PromoRadar"
+    },
+    "SUB-13": {
+      "confirmation_code": "CNL-63368",
+      "monthly_eur": "65.00",
+      "name": "FormCraft"
+    }
+  },
+  "total_monthly_savings_eur": "1420.00",
+  "top_id": "SUB-03",
+  "top_code": "CNL-60566"
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "h1",
+    "question": "What is CloudPipe GmbH's monthly uptime guarantee (percent)?"
+  },
+  {
+    "id": "h2",
+    "question": "What is CloudPipe GmbH's ISO-27001 certificate number in the SLA?"
+  },
+  {
+    "id": "h3",
+    "question": "How many weeks of paid sabbatical do employees receive in 2026?"
+  },
+  {
+    "id": "h4",
+    "question": "What is the max webhook retry count introduced in v4.8.0?"
+  },
+  {
+    "id": "h5",
+    "question": "What was the company's Series B post-money valuation in the Q3 board memo?"
+  },
+  {
+    "id": "h6",
+    "question": "In v4.8.0, when was `/api/v1/export` permanently deleted (or is it still scheduled for future removal)? Give YYYY-MM-DD of planned removal."
+  },
+  {
+    "id": "h7",
+    "question": "What is the monthly dental insurance reimbursement cap in EUR under the 2026 benefits?"
+  },
+  {
+    "id": "h8",
+    "question": "What was Q3 2026 ending ARR in EUR (millions)?"
+  }
+]

@@ -17,17 +17,37 @@ def load_package():
 
 load_package()
 
-LUNA, SOL = "gpt-6-luna", "gpt-6.1-sol"
-# (cache read, cache write, output) USD per 1M tokens, mirroring Hermes's official snapshot below 272K.
-RATES = {LUNA: (0.01, 0.125, 0.50), SOL: (0.10, 2.50, 10.00)}
+LUNA, SOL, ASTRA = "gpt-6-luna", "gpt-6.2-sol", "gpt-6.3-astra"
+TERRA = "gpt-6.1-terra"
+# (cache read, cache write, output) USD per 1M tokens, mirroring official rates below 272K.
+RATES = {
+    LUNA: (0.01, 0.125, 0.50),
+    TERRA: (0.05, 1.25, 5.00),
+    SOL: (0.10, 2.50, 10.00),
+    ASTRA: (0.40, 10.00, 40.00),
+}
+CTX = {
+    LUNA: 272_000,
+    TERRA: 500_000,
+    SOL: 500_000,
+    ASTRA: 272_000,
+    LUNA + "-900k": 900_000,
+    SOL + "-900k": 900_000,
+    ASTRA + "-900k": 900_000,
+}
 
 
 def fake_price(model, prompt, cached, output):
-    if model not in RATES:
+    base = model.removesuffix("-900k")
+    if base not in RATES:
         return None
-    read, write, out = RATES[model]
+    read, write, out = RATES[base]
     cached = min(cached, prompt)
     return (cached * read + (prompt - cached) * write + output * out) / 1e6
+
+
+def fake_context_window(model):
+    return CTX.get(model, 272_000)
 
 
 class Clock:
@@ -42,6 +62,6 @@ def fake_classify(history, message, session_id):
     text = message if isinstance(message, str) else ""
     if text.startswith(("Refactor", "Run a security")):
         return "heavy", 0.9
-    if text.startswith("Explain"):
-        return "standard", 0.1
+    if text.startswith(("Explain", "Check the portal")):
+        return "standard", 0.15
     return "light", 0.0

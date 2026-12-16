@@ -1,12 +1,12 @@
 name: hermes-smart-router
-version: 0.5.0
+version: 0.6.0
 manifest_version: 2
 api_version: 1
 kind: standalone
 requires_hermes: '>=0.21.5'
 author: dhvcc
 license: MIT
-description: Price- and cache-aware per-turn routing between Luna and Sol on the Hermes Codex subscription.
+description: Price- and cache-aware per-turn routing across GPT-6 Luna, GPT-6.1 Terra / GPT-6.2 Sol and GPT-6.3 Astra on the Hermes Codex subscription.
 tags: [models, routing, codex]
 provides_hooks:
   - pre_llm_call

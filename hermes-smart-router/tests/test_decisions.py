@@ -34,9 +34,21 @@ class DecisionsTests(unittest.TestCase):
         self.assertEqual([c["value"] for c in body["questions"][0]["choices"]], ["light", "standard", "heavy"])
         self.assertTrue(body["prompt_cache_key"].startswith("hsr-") and len(body["prompt_cache_key"]) <= 64)
 
-    def test_answers_lean_heavy(self):
-        cases = [((0.95, 0.03, 0.02), "light"), ((0.03, 0.86, 0.11), "standard"), ((0.5, 0.3, 0.2), "standard"),
-                 ((0.03, 0.44, 0.53), "heavy"), ((0.19, 0.51, 0.3), "heavy")]
+    def test_custom_api_url(self):
+        calls = []
+        custom = "http://127.0.0.1:4000/openai_passthrough/v1/decisions"
+        classify(api_url=custom, open_url=opener({"type": "choice", "probabilities": []}, calls=calls))
+        self.assertEqual(calls[0][0].full_url, custom)
+
+    def test_answers_lean_upward(self):
+        cases = [
+            ((0.95, 0.03, 0.02), "light"),
+            ((0.03, 0.86, 0.11), "standard"),
+            ((0.5, 0.3, 0.2), "standard"),
+            ((0.03, 0.66, 0.31), "standard"),
+            ((0.03, 0.44, 0.53), "heavy"),
+            ((0.10, 0.50, 0.40), "heavy"),
+        ]
         for (light, standard, heavy), tier in cases:
             answer = {"type": "choice", "choice": "light", "confidence": 0.9, "probabilities": [
                 {"value": "light", "probability": light}, {"value": "standard", "probability": standard},
@@ -58,8 +70,11 @@ class DecisionsTests(unittest.TestCase):
         self.assertEqual(items[-1]["role"], "user")
         self.assertEqual(decisions.build_input(None, [{"type": "text", "text": "x"}]), [{"role": "user", "content": "x"}])
 
-    def test_message_text(self):
-        self.assertEqual(decisions.message_text([{"type": "text", "text": "a"}, {"type": "image"}, {"text": "b"}]), "a b")
+    def test_message_text_marks_images(self):
+        self.assertEqual(
+            decisions.message_text([{"type": "text", "text": "a"}, {"type": "image_url"}, {"type": "input_image"}, {"text": "b"}]),
+            "a [image] [image] b",
+        )
         self.assertEqual(decisions.message_text({"content": "c"}), "c")
         self.assertEqual(decisions.message_text(None), "")
 

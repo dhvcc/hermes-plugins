@@ -1,0 +1,96 @@
+{
+  "flights": [
+    {
+      "id": "FL-101",
+      "airline": "EuroJet",
+      "arrive_dec18": "16:20",
+      "refundable": false,
+      "price_per_person_eur": 125.0
+    },
+    {
+      "id": "FL-102",
+      "airline": "IberiaAir",
+      "arrive_dec18": "16:45",
+      "refundable": true,
+      "price_per_person_eur": 155.0
+    },
+    {
+      "id": "FL-103",
+      "airline": "TAP Express",
+      "arrive_dec18": "18:10",
+      "refundable": true,
+      "price_per_person_eur": 170.0
+    },
+    {
+      "id": "FL-104",
+      "airline": "LusoFly",
+      "arrive_dec18": "20:25",
+      "refundable": true,
+      "price_per_person_eur": 148.0
+    },
+    {
+      "id": "FL-105",
+      "airline": "NightHop",
+      "arrive_dec18": "20:40",
+      "refundable": false,
+      "price_per_person_eur": 110.0
+    }
+  ],
+  "hotels": [
+    {
+      "id": "HT-A",
+      "name": "Baixa Boutique",
+      "nights": 2,
+      "refundable": true,
+      "near_baixa": true,
+      "pet_friendly": false,
+      "pet_fee_per_night_eur": 0,
+      "room_2g_per_night_eur": 140.0,
+      "room_3g_per_night_eur": null
+    },
+    {
+      "id": "HT-B",
+      "name": "Chiado Terrace",
+      "nights": 2,
+      "refundable": true,
+      "near_baixa": true,
+      "pet_friendly": true,
+      "pet_fee_per_night_eur": 25.0,
+      "room_2g_per_night_eur": 165.0,
+      "room_3g_per_night_eur": 225.0
+    },
+    {
+      "id": "HT-C",
+      "name": "Alfama Loft",
+      "nights": 2,
+      "refundable": true,
+      "near_baixa": true,
+      "pet_friendly": true,
+      "pet_fee_per_night_eur": 15.0,
+      "room_2g_per_night_eur": 150.0,
+      "room_3g_per_night_eur": 240.0
+    },
+    {
+      "id": "HT-D",
+      "name": "Airport Suites",
+      "nights": 2,
+      "refundable": true,
+      "near_baixa": false,
+      "pet_friendly": true,
+      "pet_fee_per_night_eur": 10.0,
+      "room_2g_per_night_eur": 110.0,
+      "room_3g_per_night_eur": 150.0
+    },
+    {
+      "id": "HT-E",
+      "name": "Rossio NonRef",
+      "nights": 2,
+      "refundable": false,
+      "near_baixa": true,
+      "pet_friendly": true,
+      "pet_fee_per_night_eur": 10.0,
+      "room_2g_per_night_eur": 120.0,
+      "room_3g_per_night_eur": 170.0
+    }
+  ]
+}

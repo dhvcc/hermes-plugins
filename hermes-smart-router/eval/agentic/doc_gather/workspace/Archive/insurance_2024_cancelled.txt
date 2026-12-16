@@ -1,0 +1,3 @@
+Policy Number: INS-OLD-1002
+Monthly Premium: 280.00 EUR
+Status: CANCELLED 2025-06-30

@@ -1,0 +1,1 @@
+Treasury December 2026 fixed FX rate: 1 CHF = 1.06 EUR. Deduplicate identical invoice_id rows before summing.

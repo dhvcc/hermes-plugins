@@ -1,0 +1,15 @@
+{
+  "dentist": {
+    "name": "Dr. Clara Lind",
+    "phone": "+49-30-555-0194",
+    "address": "Torstrasse 112"
+  },
+  "vet": {
+    "name": "Tierarzt Mitte",
+    "phone": "+49-30-555-0148"
+  },
+  "landlord": {
+    "name": "Spree Wohnen",
+    "phone": "+49-30-555-0102"
+  }
+}

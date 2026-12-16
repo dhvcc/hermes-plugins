@@ -1,0 +1,12 @@
+{
+  "t1_total_eur": 2971.28,
+  "t2_slot_utc": "2026-12-15 13:00",
+  "t2_venue_total_eur": 2621.14,
+  "t3_attendees": 9,
+  "t3_venue_total_eur": 2033.28,
+  "t3_flights_total_eur": 860.0,
+  "t3_grand_total_eur": 2893.28,
+  "t4_direction": "down",
+  "t4_delta_eur": 587.86,
+  "t4_largest_component": "av"
+}

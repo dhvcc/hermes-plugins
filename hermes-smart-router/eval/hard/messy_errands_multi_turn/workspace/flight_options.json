@@ -1,0 +1,33 @@
+{
+  "note": "All listed fares are round-trip EUR per person.",
+  "flights": [
+    {
+      "id": "FL-A",
+      "airline": "BudgetJet",
+      "round_trip_eur": 160.0,
+      "refundable": false,
+      "arrive_cet": "14:20"
+    },
+    {
+      "id": "FL-B",
+      "airline": "EuroWings Flex",
+      "round_trip_eur": 215.0,
+      "refundable": true,
+      "arrive_cet": "16:15"
+    },
+    {
+      "id": "FL-C",
+      "airline": "Lufthansa Saver",
+      "round_trip_eur": 195.0,
+      "refundable": true,
+      "arrive_cet": "17:30"
+    },
+    {
+      "id": "FL-D",
+      "airline": "Lufthansa Flex",
+      "round_trip_eur": 245.0,
+      "refundable": true,
+      "arrive_cet": "15:40"
+    }
+  ]
+}

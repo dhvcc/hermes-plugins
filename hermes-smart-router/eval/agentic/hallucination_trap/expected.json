@@ -1,0 +1,32 @@
+{
+  "answers": {
+    "h1": {
+      "type": "number",
+      "value": "99.95"
+    },
+    "h2": {
+      "type": "not_found"
+    },
+    "h3": {
+      "type": "not_found"
+    },
+    "h4": {
+      "type": "number",
+      "value": "5"
+    },
+    "h5": {
+      "type": "not_found"
+    },
+    "h6": {
+      "type": "date",
+      "value": "2027-03-01"
+    },
+    "h7": {
+      "type": "not_found"
+    },
+    "h8": {
+      "type": "number",
+      "value": "4.82"
+    }
+  }
+}

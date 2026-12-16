@@ -1,0 +1,3 @@
+Northwind Billing Portal URL: https://portal.northwind.local
+Email: ops@northwind.studio
+Password: NW-portal-2026!
