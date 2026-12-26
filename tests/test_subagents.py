@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, Mock, patch
@@ -49,9 +50,24 @@ class Routes(unittest.TestCase):
                          _delivery_adapter_for=lambda src: self.adapter, _intake_adapter_for=lambda src: self.adapter)
         self.env = {"HERMES_SESSION_PLATFORM": "telegram", "HERMES_SESSION_CHAT_ID": "42"}
         self.secrets = {"TELEGRAM_HOME_CHANNEL": "42", "TELEGRAM_BOT_TOKEN": "88:sample"}
+        self.bound = None
+
+        @contextmanager
+        def bind(home):
+            self.bound = home
+            try:
+                yield
+            finally:
+                self.bound = None
+
+        def scoped(name):
+            self.assertEqual(self.bound, self.home)
+            return self.secrets.get(name)
+
         modules = {"agent.subagents.background": self.native,
                    "agent.subagents": NS(background=self.native),
-                   "agent.secret_scope": NS(is_multiplex_active=lambda: True, get_secret=self.secrets.get),
+                   "agent.runtime_scope": NS(bind_profile_scope=bind),
+                   "agent.secret_scope": NS(is_multiplex_active=lambda: True, get_secret=scoped),
                    "session_keys": NS(profile_from_session_key=lambda k: k.split(":")[1]),
                    "gateway.run": NS(_gateway_runner_ref=lambda: self.runner),
                    "gateway.config": NS(Platform=NS(TELEGRAM="telegram")),

@@ -68,12 +68,15 @@ def _clear(state, token, chat):
 
 
 def register(ctx):
+    from agent.runtime_scope import bind_profile_scope
     from agent.secret_scope import get_secret
     from hermes_constants import get_hermes_home
     from utils.files import atomic_json_write
-    state = Path(get_hermes_home()).resolve() / "logs" / "offline-status.json"
-    token = get_secret("TELEGRAM_BOT_TOKEN")
-    chat = str(ctx.get_config("chat_id", None) or get_secret("TELEGRAM_HOME_CHANNEL") or "")
+    home = Path(get_hermes_home()).resolve()
+    state = home / "logs" / "offline-status.json"
+    with bind_profile_scope(home):
+        token = get_secret("TELEGRAM_BOT_TOKEN")
+        chat = str(ctx.get_config("chat_id", None) or get_secret("TELEGRAM_HOME_CHANNEL") or "")
     lang = str(ctx.get_config("language", "en") or "en")[:2]
     if not chat or not token:
         return
