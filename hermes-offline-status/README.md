@@ -27,3 +27,5 @@ platforms:
 This also turns off Hermes' "your turn was interrupted by a restart" notice.
 
 The message goes to `TELEGRAM_HOME_CHANNEL`. Set `plugins.entries.hermes-offline-status.settings.language: ru` for Russian.
+
+On Hermes 1.0 or later, the plugin uses the registering profile's bot and home chat. It checks both before deleting a message. Older status files without proof of ownership are set aside as `.unverified`. A permanent Telegram rejection ends cleanup immediately. Transient errors get up to three attempts per connection.

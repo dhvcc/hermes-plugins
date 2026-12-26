@@ -4,10 +4,10 @@ false so Hermes' own shutdown and online pings stay quiet."""
 import asyncio
 import json
 import logging
-import os
-import threading
+import sys
 import time
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 log = logging.getLogger("hermes_offline_status")
@@ -15,81 +15,110 @@ TEXT = {"en": {"restart": "🔄 Hermes is restarting…", "stop": "⏸ Hermes st
         "ru": {"restart": "🔄 Hermes перезапускается…", "stop": "⏸ Hermes остановлен в {t}"}}
 
 
-def _home() -> Path:
-    from hermes_constants import get_hermes_home
-    return Path(get_hermes_home())
-
-
-def _env(name):
-    if os.environ.get(name):
-        return os.environ[name]
-    try:
-        for line in (_home() / ".env").read_text().splitlines():
-            if line.startswith(name + "="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
-    except Exception:
-        pass
-    return None
-
-
-def _state() -> Path:
-    return _home() / "logs" / "offline-status.json"
-
-
-def _api(method, body):
-    token = _env("TELEGRAM_BOT_TOKEN")
+def _api(token, method, body):
     req = Request(f"https://api.telegram.org/bot{token}/{method}", json.dumps(body).encode(),
                   {"Content-Type": "application/json"})
-    with urlopen(req, timeout=10) as r:
+    with urlopen(req, timeout=5) as r:
         return json.loads(r.read())
 
 
-def _clear():
-    """Delete the "off" message left by the previous stop, if any."""
+def _state_lock(state):
+    lock = state.with_suffix(".lock").open("a")
     try:
-        data = json.loads(_state().read_text())
-    except Exception:
-        return
-    for _ in range(5):
+        if sys.platform == "win32":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+    except BaseException:
+        lock.close()
+        raise
+    return lock
+
+
+def _clear(state, token, chat):
+    with _state_lock(state):
         try:
-            _api("deleteMessage", {"chat_id": data["chat"], "message_id": data["mid"]})
-            break
-        except Exception as exc:
-            if "message to delete not found" in str(getattr(exc, "read", lambda: b"")()):
-                break
-            time.sleep(3)
-    _state().unlink(missing_ok=True)
+            data = json.loads(state.read_text())
+        except FileNotFoundError:
+            return
+        if data.get("bot_id") != token.partition(":")[0] or data.get("chat") != chat:
+            state.replace(state.with_suffix(".unverified"))
+            return
+        if data.get("mid") is None:
+            state.unlink()
+            return
+        try:
+            result = _api(token, "deleteMessage", {"chat_id": chat, "message_id": data["mid"]})
+        except HTTPError as exc:
+            with exc:
+                if exc.code not in (400, 401, 403, 404):
+                    raise
+                missing = exc.code == 400 and b"message to delete not found" in exc.read().lower()
+            if not missing:
+                state.replace(state.with_suffix(".rejected"))
+                log.warning("offline-status: cannot remove previous status (HTTP %s)", exc.code)
+                return
+        else:
+            if result.get("ok") is not True:
+                raise RuntimeError("Telegram did not confirm status deletion")
+        state.unlink()
 
 
 def register(ctx):
-    chat = str(ctx.get_config("chat_id", None) or _env("TELEGRAM_HOME_CHANNEL") or "")
+    from agent.secret_scope import get_secret
+    from hermes_constants import get_hermes_home
+    from utils.files import atomic_json_write
+    state = Path(get_hermes_home()).resolve() / "logs" / "offline-status.json"
+    token = get_secret("TELEGRAM_BOT_TOKEN")
+    chat = str(ctx.get_config("chat_id", None) or get_secret("TELEGRAM_HOME_CHANNEL") or "")
     lang = str(ctx.get_config("language", "en") or "en")[:2]
-    if not chat:
+    if not chat or not token:
         return
+    state.parent.mkdir(parents=True, exist_ok=True)
 
     def send_off():
-        if _state().exists():
-            return
-        try:  # a planned restart (/restart, `hermes gateway restart`) leaves this marker
+        with _state_lock(state):
+            if state.exists():
+                return
             from gateway.restart_notice import planned_restart_marker_path
             kind = "restart" if planned_restart_marker_path().exists() else "stop"
-        except Exception:
-            kind = "stop"
-        text = TEXT.get(lang, TEXT["en"])[kind].format(t=time.strftime("%H:%M"))
-        res = _api("sendMessage", {"chat_id": chat, "disable_notification": True, "text": text})
-        _state().write_text(json.dumps({"chat": chat, "mid": res["result"]["message_id"]}))
+            text = TEXT.get(lang, TEXT["en"])[kind].format(t=time.strftime("%H:%M"))
+            data = {"chat": chat, "bot_id": token.partition(":")[0], "mid": None}
+            atomic_json_write(state, data, mode=0o600, fsync_dir=True)
+            result = _api(token, "sendMessage", {"chat_id": chat, "disable_notification": True, "text": text})
+            data["mid"] = result["result"]["message_id"]
+            atomic_json_write(state, data, mode=0o600, fsync_dir=True)
 
     def telegram(app, adapter):
-        threading.Thread(target=_clear, daemon=True).start()
-        if getattr(adapter, "_offline_status_wrapped", False):
+        if app.bot.token != token or getattr(adapter, "_offline_status_wrapped", False):
             return
         original = adapter.disconnect
 
+        async def clear_when_online():
+            failures = 0
+            while state.exists():
+                if adapter.is_connected and not getattr(adapter, "send_path_degraded", False):
+                    try:
+                        await asyncio.to_thread(_clear, state, token, chat)
+                        return
+                    except Exception as exc:
+                        failures += 1
+                        log.warning("offline-status: delete failed (%s)", type(exc).__name__)
+                        if failures >= 3:
+                            return
+                await asyncio.sleep(3 * 2 ** failures)
+
+        cleanup = asyncio.create_task(clear_when_online())
+
         async def disconnect(*args, **kwargs):
+            cleanup.cancel()
             try:
                 await asyncio.wait_for(asyncio.to_thread(send_off), 8)
-            except Exception:
-                log.exception("offline-status: send failed")
+            except Exception as exc:
+                log.warning("offline-status: send failed (%s)", type(exc).__name__)
             return await original(*args, **kwargs)
 
         adapter.disconnect = disconnect

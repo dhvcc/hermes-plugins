@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -37,35 +36,46 @@ RENDER_SCHEMA = {
 }
 
 
-def _secret(name: str):
-    try:
-        from agent.secret_scope import get_secret
-        if v := get_secret(name):
-            return v
-    except Exception:
-        pass
-    if v := os.environ.get(name):
-        return v
-    try:
-        from hermes_constants import get_hermes_home
-        for line in (Path(get_hermes_home()) / ".env").read_text().splitlines():
-            if line.startswith(name + "="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'") or None
-    except Exception:
-        pass
-    return None
+def _target(home):
+    from gateway.config import Platform
+    from gateway.run import _gateway_runner_ref
+    from gateway.session_context import bound_session_env, bound_session_key
+
+    key = bound_session_key()
+    if not key or bound_session_env("HERMES_SESSION_PLATFORM") != "telegram":
+        return None
+    chat = bound_session_env("HERMES_SESSION_CHAT_ID")
+    thread = bound_session_env("HERMES_SESSION_THREAD_ID") or ""
+    if not chat or not chat.isdecimal() or (thread and not thread.isdecimal()):
+        return None
+    runner = _gateway_runner_ref()
+    if not runner or not runner._running or runner._draining:
+        return None
+    entry = runner.session_store.lookup_by_session_key(key)
+    if not entry or not entry.origin or (runner.config.multiplex_profiles and not entry.transport_profile):
+        return None
+    source = runner._restored_source(entry)
+    if (not source or source.platform != Platform.TELEGRAM or source.chat_type != "dm"
+            or str(source.chat_id) != chat or str(source.user_id) != chat or source.shared_session
+            or str(source.thread_id or "") != thread or runner._session_key_for_source(source) != key
+            or runner._resolve_profile_home_for_source(source).resolve() != home
+            or not runner._is_user_authorized_for_source(source, allow_adapter_delegation=False)):
+        return None
+    adapter = runner._delivery_adapter_for(source)
+    if adapter is None or runner._intake_adapter_for(source) is not adapter:
+        return None
+    current = adapter.build_source(chat_id=chat, user_id=chat, chat_type="dm", thread_id=thread or None)
+    if (current.profile_route_rejected or runner._session_key_for_source(current) != key
+            or runner._resolve_profile_home_for_source(current).resolve() != home):
+        return None
+    bot = getattr(adapter, "_bot", None)
+    if not bot or not bot.token or bot.token.partition(":")[0] != str(bot.id):
+        return None
+    return bot.token, chat, thread
 
 
-def _session(name: str) -> str:
-    try:
-        from gateway.session_context import get_session_env
-        return get_session_env(name, "")
-    except Exception:
-        return os.environ.get(name, "")
-
-
-def _api(method: str, fields: dict) -> dict:
-    url = f"https://api.telegram.org/bot{_secret('TELEGRAM_BOT_TOKEN')}/{method}"
+def _api(token: str, method: str, fields: dict) -> dict:
+    url = f"https://api.telegram.org/bot{token}/{method}"
     req = Request(url, data=json.dumps(fields).encode(), headers={"Content-Type": "application/json"})
     try:
         with urlopen(req, timeout=30) as r:
@@ -74,28 +84,27 @@ def _api(method: str, fields: dict) -> dict:
         try:
             return json.loads(getattr(exc, "read", lambda: b"")())
         except Exception:
-            return {"ok": False, "description": str(exc)}
+            return {"ok": False, "description": type(exc).__name__}
 
 
 def register(ctx):
+    from hermes_constants import get_hermes_home
+    home = Path(get_hermes_home()).resolve()
+
     def show(args: dict, **_) -> str:
-        if _session("HERMES_SESSION_PLATFORM") != "telegram":
-            return json.dumps({"ok": False, "error": "ui_render works only in a Telegram chat"})
-        chat = _session("HERMES_SESSION_CHAT_ID")
-        if not chat or not _secret("TELEGRAM_BOT_TOKEN"):
-            return json.dumps({"ok": False, "error": "no Telegram chat or bot token"})
+        target = _target(home)
+        if not target:
+            return json.dumps({"ok": False, "error": "No verified private Telegram route for this session"})
+        token, chat, thread = target
         doc = render.page(str(args.get("html") or ""))
         title = str(args.get("title") or "")[:1024]
-        thread = _session("HERMES_SESSION_THREAD_ID")
         base = {"chat_id": chat, "disable_notification": True}
         if thread:
-            base["message_thread_id"] = thread
-        if _session("HERMES_SESSION_CHAT_TYPE") not in ("", "dm", "private"):
-            return json.dumps({"ok": False, "error": "Telegram widgets work only in the private chat with the bot"})
+            base["message_thread_id"] = int(thread)
         issues = render.check(doc)
         if issues:
             return json.dumps({"ok": False, "error": "Not sent, fix and retry: " + "; ".join(issues)})
-        res = _api("sendWidget", {**base, "html": doc, **({"caption": title} if title else {})})
+        res = _api(token, "sendWidget", {**base, "html": doc, **({"caption": title} if title else {})})
         if res.get("ok"):
             return json.dumps({"ok": True, "message_id": res["result"]["message_id"],
                                "note": "Shown above your reply. Do not restate it."})

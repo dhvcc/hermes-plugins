@@ -37,3 +37,7 @@ Put these under `plugins.entries.hermes-subagent-supervisor.settings`. The defau
 | `decisions_url` | OpenAI | `""` turns estimates off |
 | `api_key_env` | `OPENAI_API_KEY` | Key for the estimate |
 | `language` | `en` | `en` or `ru`, for the "stopped" message |
+
+## Multiple profiles
+
+Hermes 1.0 and newer provide a dispatching profile for each background job. Every supervisor filters the shared registry by that profile before checking progress, estimating deadlines or acting on a task. Delivery checks and heartbeats use the parent profile. Stop notices use the private Telegram session's original bot and topic. An unresolved route stays silent.

@@ -1,6 +1,5 @@
 """Hermes Subagent Supervisor: time awareness and delegation accountability on native Hermes pieces."""
 import logging
-import os
 from pathlib import Path
 
 from .supervisor import Supervisor
@@ -25,44 +24,11 @@ DEADLINE_SCHEMA = {
 }
 
 
-def _secret(name: str):
-    try:
-        from agent.secret_scope import get_secret
-        value = get_secret(name)
-        if value:
-            return value
-    except Exception:
-        pass
-    value = os.environ.get(name)
-    if value:
-        return value
-    try:
-        from hermes_constants import get_hermes_home
-        for line in (Path(get_hermes_home()) / ".env").read_text().splitlines():
-            if line.startswith(name + "="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'") or None
-    except Exception:
-        pass
-    return None
-
-
-def _file_log():
-    try:
-        from hermes_constants import get_hermes_home
-        path = Path(get_hermes_home()) / "logs" / "subagent-supervisor.log"
-        if not any(getattr(h, "baseFilename", "") == str(path) for h in log.handlers):
-            h = logging.FileHandler(path)
-            h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
-            log.addHandler(h)
-            log.setLevel(logging.INFO)
-    except Exception:
-        pass
-
-
 def register(ctx):
-    _file_log()
-    log.info("registered in pid %s", os.getpid())
-    sup = Supervisor(ctx.get_config, _secret)
+    from agent.secret_scope import get_secret
+    from hermes_constants import get_hermes_home
+    home = Path(get_hermes_home()).resolve()
+    sup = Supervisor(ctx.get_config, get_secret, home, ctx.profile_name)
     sup.inject = lambda text, key: ctx.inject_message(text, session_key=key)
     ctx.register_hook("pre_llm_call", sup.on_turn)
     ctx.register_hook("post_llm_call", sup.on_turn_end)

@@ -6,15 +6,16 @@ restart interrupts background delegations anyway.
 """
 from __future__ import annotations
 
+import asyncio
+import contextvars
 import json
 import logging
 import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Callable, Optional
-
-from urllib.request import Request, urlopen
 
 from . import estimate
 from .i18n import strings
@@ -55,7 +56,6 @@ class Child:
 class Track:
     did: str
     parent: str
-    chat: Optional[str]
     goals: list
     text: str
     start: float
@@ -75,7 +75,9 @@ class Track:
 
 
 class Supervisor:
-    def __init__(self, get: Callable[[str, Any], Any], secret: Callable[[str], Optional[str]]):
+    def __init__(self, get: Callable[[str, Any], Any], secret: Callable[[str], Optional[str]],
+                 home: Path, profile: str):
+        self.home, self.profile = home.resolve(), profile
         self.get, self.secret = get, secret
         self.lock = threading.Lock()
         self.tracks: dict[str, Track] = {}
@@ -85,6 +87,20 @@ class Supervisor:
         self.thread: Optional[threading.Thread] = None
         self.stop = threading.Event()
         self.inject: Optional[Callable[[str, str], bool]] = None
+
+    def owns(self, item: dict) -> bool:
+        if item.get("profile_home") != str(self.home):
+            return False
+        key = item.get("session_key") or ""
+        if not key:
+            return True
+        from agent.secret_scope import is_multiplex_active
+        from session_keys import profile_from_session_key
+        return not is_multiplex_active() or profile_from_session_key(key) == self.profile
+
+    def snapshot(self) -> dict:
+        from agent.subagents.background import list_async_delegations
+        return {i["delegation_id"]: i for i in list_async_delegations() if i.get("delegation_id") and self.owns(i)}
 
     def finish(self, t: Track, status: str, now: float) -> None:
         t.status, t.ended = status, now
@@ -126,8 +142,9 @@ class Supervisor:
         if not session_id:
             return
         try:
-            from hermes_cli.goals import GoalManager, count_active_delegations
-            live = count_active_delegations(session_id)
+            from hermes_cli.goals import GoalManager
+            live = sum(item.get("status") in ("running", "stalling", "finalizing") and
+                       item.get("parent_session_id") == session_id for item in self.snapshot().values())
             if live <= 0:
                 return
             mgr = GoalManager(session_id=session_id)
@@ -156,10 +173,12 @@ class Supervisor:
 
     # ---- tool: re-plan a deadline ----------------------------------------------------------------
     def deadline(self, args: dict, **_: Any) -> str:
+        from gateway.session_context import bound_session_key
+        key = bound_session_key()
         did, minutes = str(args.get("delegation_id") or ""), float(args.get("minutes") or 0)
         with self.lock:
             t = self.tracks.get(did)
-            if t is None or t.status not in ("running", "attention"):
+            if t is None or (t.key and key != t.key) or t.status not in ("running", "attention"):
                 return json.dumps({"ok": False, "error": "no running delegation with that id"})
             if not 1 <= minutes <= 240:
                 return json.dumps({"ok": False, "error": "minutes must be 1..240"})
@@ -173,11 +192,17 @@ class Supervisor:
     # ---- supervisor loop -------------------------------------------------------------------------
     def ensure_thread(self) -> None:
         if self.thread is None or not self.thread.is_alive():
-            self.thread = threading.Thread(target=self.loop, name="subagent-supervisor", daemon=True)
+            self.thread = threading.Thread(target=contextvars.Context().run, args=(self.loop,),
+                                           name="subagent-supervisor", daemon=True)
             self.thread.start()
             log.info("supervisor thread started")
 
     def loop(self) -> None:
+        from agent.runtime_scope import bind_profile_scope
+        with bind_profile_scope(self.home):
+            self.poll()
+
+    def poll(self) -> None:
         while not self.stop.wait(SAMPLE_S):
             try:
                 self.manual_inject()
@@ -186,8 +211,7 @@ class Supervisor:
                 log.exception("subagent-supervisor tick failed")
 
     def tick(self, now: float) -> None:
-        from tools.async_delegation import list_async_delegations
-        items = {i.get("delegation_id"): i for i in list_async_delegations() if i.get("delegation_id")}
+        items = self.snapshot()
         new = []
         with self.lock:
             for did, item in items.items():
@@ -214,7 +238,7 @@ class Supervisor:
                     self.check_delivery(t)
             parents = {t.parent for t in self.tracks.values()}
         for t in new:
-            threading.Thread(target=self.estimate, args=(t,), daemon=True).start()
+            threading.Thread(target=contextvars.copy_context().run, args=(self.estimate, t), daemon=True).start()
         for parent in parents | set(self.wakes):
             self.sync_heartbeat(parent, now)
         self.dump(now, len(items))
@@ -222,9 +246,8 @@ class Supervisor:
     def check_delivery(self, t: Track) -> None:
         """A finished subagent's result must end in a real reply; a failed or silent turn gets it re-injected once."""
         import sqlite3
-        from hermes_constants import get_hermes_home
         try:
-            db = sqlite3.connect(f"file:{get_hermes_home() / 'state.db'}?mode=ro", uri=True, timeout=5)
+            db = sqlite3.connect(f"file:{self.home / 'state.db'}?mode=ro", uri=True, timeout=5)
             try:
                 row = db.execute("SELECT id, content FROM messages WHERE session_id=? AND role='user' AND content LIKE ? "
                                  "ORDER BY id DESC LIMIT 1",
@@ -252,8 +275,7 @@ class Supervisor:
 
     def manual_inject(self) -> None:
         """Operator test hook: logs/subagent-supervisor-inject.json {session_key, text} becomes a user turn."""
-        from hermes_constants import get_hermes_home
-        path = get_hermes_home() / "logs" / "subagent-supervisor-inject.json"
+        path = self.home / "logs" / "subagent-supervisor-inject.json"
         if not self.cfg("debug_inject", False) or not path.exists() or self.inject is None:
             return
         req = json.loads(path.read_text())
@@ -265,13 +287,13 @@ class Supervisor:
         if not seen and not self.tracks:
             return
         try:
-            from hermes_constants import get_hermes_home
             with self.lock:
-                data = {"at": now, "registry_items": seen, "wakes": self.wakes,
-                        "tracks": [{"id": t.did, "parent": t.parent, "chat": t.chat, "status": t.status,
+                data = {"home": str(self.home), "at": now, "registry_items": seen, "wakes": self.wakes,
+                        "tracks": [{"id": t.did, "parent": t.parent, "status": t.status,
                                     "eta_min": round(t.eta / 60, 1), "eta_src": t.eta_src, "flags": t.flags,
                                     "elapsed_min": round((now - t.start) / 60, 1)} for t in self.tracks.values()]}
-            (get_hermes_home() / "logs" / "subagent-supervisor-state.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+            from utils.files import atomic_json_write
+            atomic_json_write(self.home / "logs" / "subagent-supervisor-state.json", data, mode=0o600)
         except Exception:
             log.exception("dump failed")
 
@@ -279,9 +301,8 @@ class Supervisor:
         goals = list(item.get("goals") or [item.get("goal") or ""])
         text = "\n".join(filter(None, [*goals, str(item.get("context") or "")]))
         key = str(item.get("session_key") or "")
-        chat = key.rsplit(":", 1)[-1] if ":telegram:" in key else None
         eta = float(self.cfg("default_eta_min", 15)) * 60
-        t = Track(item["delegation_id"], str(item.get("parent_session_id") or ""), chat, goals, text,
+        t = Track(item["delegation_id"], str(item.get("parent_session_id") or ""), goals, text,
                   float(item.get("dispatched_at") or now), eta)
         t.children = [Child(_short(g, 48)) for g in goals]
         t.key = key
@@ -345,10 +366,13 @@ class Supervisor:
 
     def backstop(self, t: Track, el: float, quiet: float) -> None:
         try:
-            from tools import async_delegation as ad
+            from agent.subagents import background as ad
             with ad._records_lock:
                 rec = ad._records.get(t.did)
-            stopped = rec is not None and ad._interrupt_records([rec], "subagent-supervisor", "deadline", "Stopped %d (%s)")
+                valid = (rec and rec.get("_home") == str(self.home)
+                         and (rec.get("session_key") or "") == t.key
+                         and rec.get("parent_session_id") == t.parent and not self.stop.is_set())
+            stopped = valid and ad._interrupt_records([rec], "subagent-supervisor", "deadline", "Stopped %d (%s)")
         except Exception:
             log.exception("subagent-supervisor: stop failed")
             stopped = False
@@ -360,7 +384,8 @@ class Supervisor:
         text = (tr["stopped_msg"].format(goal=_short(t.goals[0] if t.goals else t.text, 80), el=_human(el),
                                          eta=_human(t.eta), quiet=_human(quiet)) if stopped
                 else tr["stop_failed"].format(id=t.did))
-        threading.Thread(target=self.notify, args=(t.chat, text), daemon=True).start()
+        if ":telegram:dm:" in t.key:
+            threading.Thread(target=contextvars.copy_context().run, args=(self.notify, t, text), daemon=True).start()
 
     def sync_heartbeat(self, parent: str, now: float) -> None:
         """Arm the native heartbeat while a flagged subagent waits for the parent; disarm once it fired."""
@@ -399,16 +424,40 @@ class Supervisor:
         self.wakes.pop(parent, None)
         log.info("subagent-supervisor: could not wake %s", parent)
 
-    def notify(self, chat: Optional[str], text: str) -> None:
-        token = self.secret("TELEGRAM_BOT_TOKEN")
-        if not (chat and token):
-            return
-        body = {"chat_id": chat, "text": text, "link_preview_options": {"is_disabled": True}}
+    def notify(self, track: Track, text: str) -> None:
+        from gateway.run import _gateway_runner_ref
+        from gateway.config import Platform
+
+        async def send():
+            entry = runner.session_store.lookup_by_session_key(track.key)
+            if not entry or not entry.origin or entry.session_id != track.parent:
+                return
+            if runner.config.multiplex_profiles and not entry.transport_profile:
+                return
+            source = runner._restored_source(entry)
+            if (not source or source.platform != Platform.TELEGRAM or source.chat_type != "dm"
+                    or source.shared_session or not source.chat_id or str(source.user_id) != str(source.chat_id)
+                    or runner._session_key_for_source(source) != track.key
+                    or runner._resolve_profile_home_for_source(source).resolve() != self.home
+                    or not runner._is_user_authorized_for_source(source, allow_adapter_delegation=False)):
+                return
+            adapter = runner._delivery_adapter_for(source)
+            if not adapter or runner._intake_adapter_for(source) is not adapter or self.stop.is_set():
+                return
+            current = adapter.build_source(chat_id=source.chat_id, user_id=source.user_id,
+                                           chat_type="dm", thread_id=source.thread_id)
+            if (current.profile_route_rejected or runner._session_key_for_source(current) != track.key
+                    or runner._resolve_profile_home_for_source(current).resolve() != self.home):
+                return
+            await adapter._bot.send_message(chat_id=int(source.chat_id), text=text, disable_notification=True,
+                                            message_thread_id=int(source.thread_id) if source.thread_id else None)
+
         try:
-            urlopen(Request(f"https://api.telegram.org/bot{token}/sendMessage", json.dumps(body).encode(),
-                            {"Content-Type": "application/json"}), timeout=20).read()
-        except Exception:
-            log.exception("subagent-supervisor: notify failed")
+            runner = _gateway_runner_ref()
+            if runner and runner._running and not runner._draining:
+                asyncio.run_coroutine_threadsafe(send(), runner._gateway_loop).result(20)
+        except Exception as exc:
+            log.warning("subagent-supervisor: notify failed (%s)", type(exc).__name__)
 
     def t(self) -> dict:
         return strings(str(self.cfg("language", "en")))

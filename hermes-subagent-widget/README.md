@@ -1,33 +1,24 @@
 # hermes-subagent-widget
 
-A pinned Telegram widget with your last 6 background subagents. It is one message that updates in place, so it doesn't spam the chat.
+Shows recent background work in a private Telegram chat. Each profile uses its own task history, and each bot and topic has a separate message. The gateway must confirm the originating profile, bot, chat and topic before an update can leave the machine.
 
-![widget](https://raw.githubusercontent.com/dhvcc/hermes-plugins/main/assets/subagent-widget.png)
+The default text card works on Telegram for macOS. Native widgets are optional. A new card can be pinned once in a direct chat. Topic cards stay in their topic without pinning. Timers, status changes and restarts update the same message.
 
-- Running: a ring that fills up toward the deadline and turns red when the subagent is late or stuck.
-- Finished: how long it took, and whether the answer actually reached the chat. "no reply" means the subagent finished but you never got anything.
-- Names come from Hermes' own title generator, the same one that names threads.
-
-Deadlines come from [hermes-subagent-supervisor](../hermes-subagent-supervisor). Without it, the widget only shows elapsed time.
-
-Telegram widgets work in private chats only, and some apps don't show them yet. Telegram for macOS, for example, shows just the caption.
-
-## Install
+Install both plugins for deadline estimates from [the supervisor](../hermes-subagent-supervisor). Requires Hermes 1.0 or newer.
 
 ```sh
 hermes plugins install dhvcc/hermes-plugins/hermes-subagent-widget
 hermes plugins enable hermes-subagent-widget
 ```
 
-Restart the gateway.
+Restart the gateway. Configure each profile under `plugins.entries.hermes-subagent-widget.settings`.
 
-## Settings
-
-Put these under `plugins.entries.hermes-subagent-widget.settings`.
-
-| Key | Default | |
+| Key | Default | Purpose |
 |---|---|---|
-| `rows` | `6` | How many subagents to show |
-| `language` | `en` | `en` or `ru` |
-| `pin` | `true` | Pin the widget |
-| `refresh_s` | `30` | How often to update |
+| `rows` | `6` | Maximum rows |
+| `language` | `en` | English or Russian (`ru`) |
+| `pin` | `true` | Pin a new direct chat card once |
+| `refresh_s` | `30` | Seconds between refreshes |
+| `native_widget` | `false` | Use native widgets for new cards on supported clients |
+
+The profile stores board IDs under `logs/subagent-widget.json`. Legacy snapshots have no reliable bot identity, so the plugin skips them. If Telegram loses a send acknowledgement or a user deletes a board, the plugin holds the slot to prevent duplicate sends. To re-enable it, stop the gateway, verify the chat and remove only the affected board entry and its matching history entry before restarting.
