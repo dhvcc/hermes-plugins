@@ -1,0 +1,7 @@
+name: telegram-cron-topics
+version: 0.1.0
+requires_hermes: ">=1.1.1"
+manifest_version: 2
+api_version: 1
+kind: standalone
+description: Route scheduled deliveries to private topics on a named gateway bot.
