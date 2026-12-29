@@ -2,7 +2,7 @@
 
 Shows recent background work in a private Telegram chat. Each profile uses its own task history, and each bot and topic has a separate message. The gateway must confirm the originating profile, bot, chat and topic before an update can leave the machine.
 
-The default text card works on Telegram for macOS. Native widgets are optional. A new card can be pinned once in a direct chat. Topic cards stay in their topic without pinning. Timers, status changes and restarts update the same message.
+The default text card works on Telegram for macOS. Native widgets are optional. Each private chat or topic gets one pin attempt after the first confirmed send or edit. Existing cards are reused. Timers, status changes and restarts update the same message.
 
 Install both plugins for deadline estimates from [the supervisor](../hermes-subagent-supervisor). Requires Hermes 1.0 or newer.
 
@@ -17,7 +17,7 @@ Restart the gateway. Configure each profile under `plugins.entries.hermes-subage
 |---|---|---|
 | `rows` | `6` | Maximum rows |
 | `language` | `en` | English or Russian (`ru`) |
-| `pin` | `true` | Pin a new direct chat card once |
+| `pin` | `true` | Pin each private chat or topic card once |
 | `refresh_s` | `30` | Seconds between refreshes |
 | `native_widget` | `false` | Use native widgets for new cards on supported clients |
 

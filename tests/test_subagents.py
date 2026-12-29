@@ -131,7 +131,7 @@ class Routes(unittest.TestCase):
         self.assertEqual(call.call_args_list[-1].args[2]["message_id"], 21)
 
     @patch.object(telegram.Telegram, "_call", autospec=True)
-    def test_topic_keeps_dm_and_thread_distinct_and_never_pins(self, call):
+    def test_topic_pins_its_own_card_once(self, call):
         self.key += ":987"
         self.source.thread_id = "987"
         self.record()
@@ -139,12 +139,26 @@ class Routes(unittest.TestCase):
                                                    "from": {"id": 88}, "message_id": 3}}
         self.cards.tick(101)
         self.cards.refresh(101)
-        args = call.call_args.args
+        args = call.call_args_list[0].args
         self.assertEqual((args[0].target.chat, args[2]["message_thread_id"]), ("42", 987))
-        self.assertEqual(call.call_count, 1)
+        self.assertEqual(call.call_args.args[1], "pinChatMessage")
+        self.assertEqual(call.call_args.args[2]["message_id"], 3)
         self.adapter._bot = NS(id=89, token="89:sample")
         self.cards.refresh(180)
-        self.assertEqual(call.call_count, 1)
+        self.assertEqual(call.call_count, 2)
+
+    @patch.object(telegram.Telegram, "_call", autospec=True)
+    def test_existing_card_repaired_once_across_restart(self, call):
+        self.record()
+        self.cards.boards["88:" + self.key] = {"mid": 7}
+        call.return_value = {"ok": True}
+        for cards, now in [(self.cards, 101), (widget.Widget(config, self.home), 165)]:
+            cards.load()
+            cards.tick(now)
+            cards.refresh(now)
+        self.assertEqual([c.args[1] for c in call.call_args_list],
+                         ["editMessageText", "pinChatMessage", "editMessageText"])
+        self.assertTrue(all(c.args[2]["message_id"] == 7 for c in call.call_args_list))
 
     @patch.object(telegram.Telegram, "_call", autospec=True)
     def test_ambiguous_send_is_not_replayed(self, call):

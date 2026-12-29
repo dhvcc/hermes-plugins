@@ -240,6 +240,14 @@ class Widget:
         return changed
 
     # ---- render ----------------------------------------------------------------------------------
+    def pin_once(self, tg, entry: dict) -> None:
+        if "pin_attempted" in entry:
+            return
+        entry["pin_attempted"] = True
+        self.save()
+        if not tg.pin(entry["mid"]):
+            log.warning("subagent-widget: pin not confirmed for message %s", entry["mid"])
+
     def refresh(self, now: float) -> None:
         lang = str(self.cfg("language", "en"))
         changed = self.replies(now)
@@ -284,10 +292,14 @@ class Widget:
                 edited = tg.edit(entry["mid"], text)
                 if edited:
                     self.sent[board] = text
+                    if pin:
+                        self.pin_once(tg, entry)
                 elif edited is False:
                     # Never fight an explicit deletion or repin on a failed edit.
                     entry["mid"] = None
                     self.save()
+                else:
+                    log.warning("subagent-widget: edit not confirmed for message %s", entry["mid"])
                 continue
             # Reserve before sending. A timeout may already have created a message.
             self.boards[board] = {"mid": None}
@@ -310,8 +322,8 @@ class Widget:
             self.boards[board] = {"mid": mid, "native": bool(native)}
             self.sent[board] = text
             self.save()
-            if pin and not target.thread and not self.stop.is_set() and not tg.pin(mid):
-                log.warning("subagent-widget: pin not confirmed, continuing to edit in place")
+            if pin and not self.stop.is_set():
+                self.pin_once(tg, self.boards[board])
         if changed or (rows_by and self.history != self.saved_history):
             self.save()
 
